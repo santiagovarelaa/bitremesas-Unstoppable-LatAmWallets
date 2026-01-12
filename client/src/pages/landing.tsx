@@ -111,7 +111,7 @@ export default function Landing() {
               className="w-10 h-10 rounded-lg object-cover shadow-sm"
               data-testid="header-logo"
             />
-            <span className="font-bold text-xl text-foreground">Bitremesas</span>
+            <span className="font-bold text-xl text-foreground">bitremesas</span>
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -133,16 +133,15 @@ export default function Landing() {
       <main>
         <section className="py-16 px-4 md:py-24">
           <div className="max-w-3xl mx-auto text-center flex flex-col gap-6">
-            <Badge variant="secondary" className="mx-auto gap-2 px-4 py-1.5">
-              <Zap className="w-3.5 h-3.5" />
-              Remesas Imparables
-            </Badge>
-            
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight">
-              Envia dinero a <span className="text-primary">Latinoamerica</span> sin limites
+              Remesas <span className="text-primary">Imparables</span>
             </h1>
             
-            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
+            <p className="text-xl md:text-2xl text-muted-foreground font-medium">
+              Latinoamerica sin limites
+            </p>
+
+            <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
               La billetera Bitcoin y USDT mas rapida para remesas. 
               Tus fondos siempre disponibles, sin intermediarios, sin censura.
             </p>
@@ -184,7 +183,7 @@ export default function Landing() {
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold text-foreground mb-3">
-                Por que Bitremesas?
+                ¿Por que bitremesas?
               </h2>
               <p className="text-muted-foreground max-w-xl mx-auto">
                 Diseñado especificamente para las necesidades de Latinoamerica
@@ -253,7 +252,7 @@ export default function Landing() {
                   <Zap className="w-8 h-8 text-primary" />
                 </div>
                 <h2 className="text-2xl md:text-3xl font-bold text-foreground">
-                  Listo para empezar?
+                  ¿Listo para empezar?
                 </h2>
                 <p className="text-muted-foreground max-w-md">
                   Crea tu billetera en segundos. Sin KYC, sin limites, sin permisos.
@@ -276,7 +275,7 @@ export default function Landing() {
               alt="Bitremesas"
               className="w-8 h-8 rounded-lg object-cover"
             />
-            <span>2025 Bitremesas. Remesas imparables.</span>
+            <span>2025 bitremesas. Remesas imparables.</span>
           </div>
           <div className="flex items-center gap-6">
             <a href="#" className="hover:text-foreground transition-colors" data-testid="link-privacy">

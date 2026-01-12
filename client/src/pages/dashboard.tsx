@@ -302,7 +302,7 @@ export default function Dashboard() {
               className="w-10 h-10 rounded-lg object-cover"
               data-testid="header-logo"
             />
-            <span className="font-bold text-xl text-foreground">Bitremesas</span>
+            <span className="font-bold text-xl text-foreground">bitremesas</span>
           </div>
           <div className="flex items-center gap-1">
             {mnemonic && (
