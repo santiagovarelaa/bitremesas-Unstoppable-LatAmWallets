@@ -32,6 +32,13 @@ interface SendFundsDialogProps {
 type Asset = "btc" | "usdt";
 type Step = "select" | "details" | "confirm" | "success";
 
+interface FeeQuote {
+  feeSats?: string;
+  totalSats?: string;
+  feeWei?: string;
+  feeUsdt?: string;
+}
+
 export function SendFundsDialog({
   mnemonic,
   btcBalance,
@@ -45,7 +52,9 @@ export function SendFundsDialog({
   const [address, setAddress] = useState("");
   const [amount, setAmount] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isQuoting, setIsQuoting] = useState(false);
   const [txHash, setTxHash] = useState("");
+  const [feeQuote, setFeeQuote] = useState<FeeQuote | null>(null);
   const { toast } = useToast();
 
   const resetDialog = () => {
@@ -54,6 +63,7 @@ export function SendFundsDialog({
     setAddress("");
     setAmount("");
     setTxHash("");
+    setFeeQuote(null);
   };
 
   const handleClose = () => {
@@ -68,14 +78,59 @@ export function SendFundsDialog({
     return addr.startsWith("0x") && addr.length === 42;
   };
 
-  const handleSend = async () => {
-    if (!mnemonic) return;
+  const fetchQuote = async () => {
+    if (!mnemonic || !address || !amount) return;
 
-    const isValidAddress = validateAddress(address, asset);
-    if (!isValidAddress) {
+    const numAmount = parseFloat(amount);
+    if (isNaN(numAmount) || numAmount <= 0) return;
+
+    setIsQuoting(true);
+    try {
+      if (asset === "btc") {
+        const amountSats = Math.floor(numAmount * 100000000);
+        const response = await apiRequest("POST", "/api/btc/quote-send", {
+          mnemonic,
+          toAddress: address,
+          amountSats,
+        });
+        const quote = await response.json();
+        if (!quote.error) {
+          setFeeQuote(quote);
+        }
+      } else {
+        const response = await apiRequest("POST", "/api/usdt/quote-send", {
+          mnemonic,
+          toAddress: address,
+          amount,
+        });
+        const quote = await response.json();
+        if (!quote.error) {
+          setFeeQuote(quote);
+        }
+      }
+    } catch (err) {
+      console.error("Quote error:", err);
+    } finally {
+      setIsQuoting(false);
+    }
+  };
+
+  const checkBalance = (): boolean => {
+    const numAmount = parseFloat(amount);
+    if (asset === "btc") {
+      const available = parseFloat(btcBalance);
+      return numAmount <= available;
+    } else {
+      const available = parseFloat(usdtBalance);
+      return numAmount <= available;
+    }
+  };
+
+  const handleContinue = async () => {
+    if (!validateAddress(address, asset)) {
       toast({
         title: "Direccion invalida",
-        description: asset === "btc" 
+        description: asset === "btc"
           ? "Ingresa una direccion Bitcoin valida (bc1..., 1..., o 3...)"
           : "Ingresa una direccion Polygon valida (0x...)",
         variant: "destructive",
@@ -93,6 +148,23 @@ export function SendFundsDialog({
       return;
     }
 
+    if (!checkBalance()) {
+      toast({
+        title: "Saldo insuficiente",
+        description: `No tienes suficiente ${asset === "btc" ? "BTC" : "USDT"}`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    await fetchQuote();
+    setStep("confirm");
+  };
+
+  const handleSend = async () => {
+    if (!mnemonic) return;
+
+    const numAmount = parseFloat(amount);
     setIsLoading(true);
     try {
       if (asset === "btc") {
@@ -252,11 +324,18 @@ export function SendFundsDialog({
               </Button>
               <Button
                 className="flex-1"
-                onClick={() => setStep("confirm")}
-                disabled={!address || !amount}
+                onClick={handleContinue}
+                disabled={!address || !amount || isQuoting}
                 data-testid="button-continue"
               >
-                Continuar
+                {isQuoting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                    Calculando...
+                  </>
+                ) : (
+                  "Continuar"
+                )}
               </Button>
             </div>
           </div>
@@ -281,6 +360,16 @@ export function SendFundsDialog({
                 <span className="text-muted-foreground">Red</span>
                 <span>{asset === "btc" ? "Bitcoin" : "Polygon"}</span>
               </div>
+              {feeQuote && (
+                <div className="flex justify-between border-t border-border pt-2 mt-2">
+                  <span className="text-muted-foreground">Comision de red</span>
+                  <span className="text-sm">
+                    {asset === "btc"
+                      ? `${(parseInt(feeQuote.feeSats || "0") / 100000000).toFixed(8)} BTC`
+                      : `~${feeQuote.feeUsdt || "0"} MATIC`}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="flex gap-3">

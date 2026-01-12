@@ -42,6 +42,7 @@ import {
 import { apiRequest } from "@/lib/queryClient";
 import type { WalletBalance, PriceData } from "@shared/schema";
 import { WalletImportDialog } from "@/components/wallet-import-dialog";
+import { SendFundsDialog } from "@/components/send-funds-dialog";
 import bitremesasLogo from "@assets/PHOTO-2023-10-24-17-37-27_(1)_1768253238405.jpg";
 
 type Tab = "ahorros" | "gastos";
@@ -185,11 +186,8 @@ export default function Dashboard() {
     }).format(total);
   };
 
-  const handleSend = () => {
-    toast({
-      title: "Enviar fondos",
-      description: "Esta funcion estara disponible pronto",
-    });
+  const handleSendSuccess = () => {
+    loadAllData();
   };
 
   const handleReceive = () => {
@@ -434,10 +432,17 @@ export default function Dashboard() {
             )}
 
             <div className="grid grid-cols-2 gap-3">
-              <Button className="gap-2" onClick={handleSend} data-testid="button-send">
-                <ArrowUpCircle className="w-5 h-5" />
-                Enviar
-              </Button>
+              <SendFundsDialog
+                mnemonic={mnemonic}
+                btcBalance={btcBalance?.balanceBtc || "0"}
+                usdtBalance={usdtBalance?.balanceUsdt || "0"}
+                onSuccess={handleSendSuccess}
+              >
+                <Button className="gap-2" data-testid="button-send">
+                  <ArrowUpCircle className="w-5 h-5" />
+                  Enviar
+                </Button>
+              </SendFundsDialog>
               <Button
                 variant="outline"
                 className="gap-2"
