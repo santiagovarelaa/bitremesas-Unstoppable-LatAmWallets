@@ -2,6 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { WdkService } from "./lib/wdk-service";
+import { BtcWalletService } from "./lib/btc-wallet-service";
+import { mnemonicSchema } from "@shared/schema";
 
 const COINGECKO_API = "https://api.coingecko.com/api/v3";
 
@@ -92,14 +94,94 @@ export async function registerRoutes(
 
   app.get("/api/wallet/config", async (req, res) => {
     try {
+      const electrumConfig = BtcWalletService.getElectrumConfig();
       res.json({
         polygonReady: !!process.env.ALCHEMY_API_KEY,
         bitcoinReady: true,
         sparkReady: true,
         network: "mainnet",
+        electrum: {
+          host: electrumConfig.host,
+          port: electrumConfig.port,
+          network: electrumConfig.network,
+        },
       });
     } catch (error) {
       res.status(500).json({ error: "Failed to get config" });
+    }
+  });
+
+  app.post("/api/btc/balance", async (req, res) => {
+    try {
+      const result = mnemonicSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: "Invalid mnemonic format" });
+      }
+
+      const balance = await BtcWalletService.showBalance(result.data.mnemonic);
+      res.json(balance);
+    } catch (error) {
+      console.error("Error fetching BTC balance:", error);
+      res.status(500).json({ error: "Failed to fetch balance" });
+    }
+  });
+
+  app.post("/api/btc/address", async (req, res) => {
+    try {
+      const result = mnemonicSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: "Invalid mnemonic format" });
+      }
+
+      const address = await BtcWalletService.showReceiveAddress(result.data.mnemonic);
+      res.json(address);
+    } catch (error) {
+      console.error("Error generating BTC address:", error);
+      res.status(500).json({ error: "Failed to generate address" });
+    }
+  });
+
+  app.post("/api/btc/estimate-fee", async (req, res) => {
+    try {
+      const { mnemonic, toAddress, amountSats } = req.body;
+      
+      const mnemonicResult = mnemonicSchema.safeParse({ mnemonic });
+      if (!mnemonicResult.success) {
+        return res.status(400).json({ error: "Invalid mnemonic format" });
+      }
+      
+      if (!toAddress || typeof toAddress !== "string") {
+        return res.status(400).json({ error: "Invalid destination address" });
+      }
+      
+      if (!amountSats || typeof amountSats !== "number" || amountSats <= 0) {
+        return res.status(400).json({ error: "Invalid amount" });
+      }
+
+      const feeEstimate = await BtcWalletService.estimateFee(
+        mnemonicResult.data.mnemonic,
+        toAddress,
+        amountSats
+      );
+      res.json(feeEstimate);
+    } catch (error) {
+      console.error("Error estimating BTC fee:", error);
+      res.status(500).json({ error: "Failed to estimate fee" });
+    }
+  });
+
+  app.post("/api/btc/fee-rates", async (req, res) => {
+    try {
+      const result = mnemonicSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: "Invalid mnemonic format" });
+      }
+
+      const feeRates = await BtcWalletService.getAllFeeRates(result.data.mnemonic);
+      res.json(feeRates);
+    } catch (error) {
+      console.error("Error fetching fee rates:", error);
+      res.status(500).json({ error: "Failed to fetch fee rates" });
     }
   });
 

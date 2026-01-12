@@ -1,4 +1,5 @@
 import type { WalletBalance, WalletType } from "@shared/schema";
+import { apiRequest } from "@/lib/queryClient";
 
 export interface WdkWalletConfig {
   btcElectrumServer: string;
@@ -6,11 +7,23 @@ export interface WdkWalletConfig {
   sparkNetwork: "mainnet" | "testnet";
 }
 
-export interface WdkAccount {
-  type: WalletType;
+export interface BtcBalanceData {
+  balanceSats: string;
+  balanceBtc: string;
   address: string;
-  balance: string;
-  network: string;
+}
+
+export interface BtcAddressData {
+  address: string;
+  derivationPath: string;
+  type: "segwit";
+}
+
+export interface BtcFeeEstimate {
+  feeSats: string;
+  feeRateSatVb: string;
+  estimatedSize: number;
+  priority: "normal" | "fast" | "slow";
 }
 
 const WALLET_CONFIGS: Record<WalletType, { name: string; description: string; network: "bitcoin" | "polygon" | "lightning"; icon: "bitcoin" | "lightning" | "usdt" }> = {
@@ -68,6 +81,52 @@ export function formatBalanceToMxn(
   }).format(mxnValue);
 }
 
+export function formatSatsToBtc(sats: string): string {
+  const satsNum = parseInt(sats) || 0;
+  return (satsNum / 100000000).toFixed(8);
+}
+
+export function formatSatsToMxn(sats: string, btcMxn: number): string {
+  const btc = parseInt(sats) / 100000000;
+  const mxnValue = btc * btcMxn;
+  return new Intl.NumberFormat("es-MX", {
+    style: "currency",
+    currency: "MXN",
+  }).format(mxnValue);
+}
+
 export function getWalletConfig(type: WalletType) {
   return WALLET_CONFIGS[type];
+}
+
+export async function fetchBtcBalance(mnemonic: string[]): Promise<BtcBalanceData> {
+  const response = await apiRequest("POST", "/api/btc/balance", { mnemonic });
+  return response.json();
+}
+
+export async function fetchBtcAddress(mnemonic: string[]): Promise<BtcAddressData> {
+  const response = await apiRequest("POST", "/api/btc/address", { mnemonic });
+  return response.json();
+}
+
+export async function estimateBtcFee(
+  mnemonic: string[],
+  toAddress: string,
+  amountSats: number
+): Promise<BtcFeeEstimate> {
+  const response = await apiRequest("POST", "/api/btc/estimate-fee", {
+    mnemonic,
+    toAddress,
+    amountSats,
+  });
+  return response.json();
+}
+
+export async function fetchAllFeeRates(mnemonic: string[]): Promise<{
+  slow: BtcFeeEstimate;
+  normal: BtcFeeEstimate;
+  fast: BtcFeeEstimate;
+}> {
+  const response = await apiRequest("POST", "/api/btc/fee-rates", { mnemonic });
+  return response.json();
 }

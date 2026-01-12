@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -19,9 +19,24 @@ import {
   Wifi,
   Link,
   Inbox,
+  Copy,
+  Check,
+  RefreshCw,
+  Loader2,
 } from "lucide-react";
-import { createDefaultWallets, formatBalanceToMxn } from "@/lib/wdk-client";
+import {
+  createDefaultWallets,
+  formatBalanceToMxn,
+  formatSatsToMxn,
+  formatSatsToBtc,
+  fetchBtcBalance,
+  fetchBtcAddress,
+  type BtcBalanceData,
+  type BtcAddressData,
+} from "@/lib/wdk-client";
+import { apiRequest } from "@/lib/queryClient";
 import type { WalletBalance, PriceData } from "@shared/schema";
+import { WalletImportDialog } from "@/components/wallet-import-dialog";
 import bitremesasLogo from "@assets/PHOTO-2023-10-24-17-37-27_(1)_1768253238405.jpg";
 
 type Tab = "ahorros" | "gastos";
@@ -31,7 +46,12 @@ const STORAGE_KEY = "bitremesas_wallet";
 export default function Dashboard() {
   const [activeTab, setActiveTab] = useState<Tab>("ahorros");
   const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [wallets] = useState<WalletBalance[]>(createDefaultWallets);
+  const [wallets, setWallets] = useState<WalletBalance[]>(createDefaultWallets);
+  const [mnemonic, setMnemonic] = useState<string[] | null>(null);
+  const [btcBalance, setBtcBalance] = useState<BtcBalanceData | null>(null);
+  const [btcAddress, setBtcAddress] = useState<BtcAddressData | null>(null);
+  const [hasCopied, setHasCopied] = useState(false);
+  const [isLoadingBtc, setIsLoadingBtc] = useState(false);
   const [, navigate] = useLocation();
   const { toast } = useToast();
 
@@ -49,8 +69,44 @@ export default function Dashboard() {
     const parsed = JSON.parse(walletData);
     if (!parsed.isInitialized || !parsed.hasBackedUp) {
       navigate("/");
+      return;
     }
   }, [navigate]);
+
+  useEffect(() => {
+    if (mnemonic && mnemonic.length === 12) {
+      loadBtcData();
+    }
+  }, [mnemonic]);
+
+  const loadBtcData = async () => {
+    if (!mnemonic) return;
+    setIsLoadingBtc(true);
+    try {
+      const [balanceData, addressData] = await Promise.all([
+        fetchBtcBalance(mnemonic),
+        fetchBtcAddress(mnemonic),
+      ]);
+      setBtcBalance(balanceData);
+      setBtcAddress(addressData);
+      setWallets((prev) =>
+        prev.map((w) =>
+          w.type === "btc_savings"
+            ? { ...w, balance: balanceData.balanceBtc, address: addressData.address }
+            : w
+        )
+      );
+    } catch (error) {
+      console.error("Error loading BTC data:", error);
+      toast({
+        title: "Error",
+        description: "No se pudo conectar con la red Bitcoin",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoadingBtc(false);
+    }
+  };
 
   const toggleTheme = () => {
     const newTheme = theme === "light" ? "dark" : "light";
@@ -99,33 +155,59 @@ export default function Dashboard() {
   };
 
   const handleReceive = () => {
-    toast({
-      title: "Recibir fondos",
-      description: "Esta funcion estara disponible pronto",
-    });
+    if (btcAddress) {
+      toast({
+        title: "Tu direccion Bitcoin",
+        description: btcAddress.address,
+      });
+    } else {
+      toast({
+        title: "Cargando...",
+        description: "Generando direccion de recepcion",
+      });
+    }
+  };
+
+  const handleCopyAddress = async () => {
+    if (!btcAddress) return;
+    try {
+      await navigator.clipboard.writeText(btcAddress.address);
+      setHasCopied(true);
+      toast({
+        title: "Copiado",
+        description: "Direccion copiada al portapapeles",
+      });
+      setTimeout(() => setHasCopied(false), 3000);
+    } catch {
+      toast({
+        title: "Error",
+        description: "No se pudo copiar",
+        variant: "destructive",
+      });
+    }
   };
 
   const WalletIcon = ({ type, size = 10 }: { type: string; size?: number }) => {
-    const className = `w-${size} h-${size} rounded-full flex items-center justify-center`;
-    const iconSize = size === 10 ? 5 : 4;
+    const sizeClass = size === 10 ? "w-10 h-10" : "w-8 h-8";
+    const iconSizeClass = size === 10 ? "w-5 h-5" : "w-4 h-4";
 
     if (type === "bitcoin") {
       return (
-        <div className={`${className} bg-bitcoin text-bitcoin-foreground`}>
-          <Bitcoin className={`w-${iconSize} h-${iconSize}`} />
+        <div className={`${sizeClass} rounded-full flex items-center justify-center bg-bitcoin text-bitcoin-foreground`}>
+          <Bitcoin className={iconSizeClass} />
         </div>
       );
     }
     if (type === "lightning") {
       return (
-        <div className={`${className} bg-lightning text-lightning-foreground`}>
-          <Zap className={`w-${iconSize} h-${iconSize}`} fill="currentColor" />
+        <div className={`${sizeClass} rounded-full flex items-center justify-center bg-lightning text-lightning-foreground`}>
+          <Zap className={iconSizeClass} fill="currentColor" />
         </div>
       );
     }
     return (
-      <div className={`${className} bg-usdt text-usdt-foreground`}>
-        <DollarSign className={`w-${iconSize} h-${iconSize}`} />
+      <div className={`${sizeClass} rounded-full flex items-center justify-center bg-usdt text-usdt-foreground`}>
+        <DollarSign className={iconSizeClass} />
       </div>
     );
   };
@@ -172,6 +254,19 @@ export default function Dashboard() {
             <Button
               variant="ghost"
               size="icon"
+              onClick={loadBtcData}
+              disabled={isLoadingBtc || !mnemonic}
+              data-testid="button-refresh"
+            >
+              {isLoadingBtc ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <RefreshCw className="w-5 h-5" />
+              )}
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={toggleTheme}
               data-testid="button-theme"
             >
@@ -204,7 +299,37 @@ export default function Dashboard() {
                   {calculateTotalMxn()}
                 </span>
               )}
+              {btcBalance && (
+                <span className="text-sm text-muted-foreground">
+                  {btcBalance.balanceBtc} BTC = {btcBalance.balanceSats} sats
+                </span>
+              )}
             </div>
+
+            {btcAddress && (
+              <Card className="p-3 bg-muted/50">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                    <span className="text-xs text-muted-foreground">Direccion Bitcoin (SegWit)</span>
+                    <code className="text-xs font-mono truncate" data-testid="btc-address">
+                      {btcAddress.address}
+                    </code>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleCopyAddress}
+                    data-testid="button-copy-address"
+                  >
+                    {hasCopied ? (
+                      <Check className="w-4 h-4 text-green-500" />
+                    ) : (
+                      <Copy className="w-4 h-4" />
+                    )}
+                  </Button>
+                </div>
+              </Card>
+            )}
 
             <div className="grid grid-cols-2 gap-3">
               <Button className="gap-2" onClick={handleSend} data-testid="button-send">
@@ -241,7 +366,7 @@ export default function Dashboard() {
             </div>
 
             <div className="flex flex-col gap-3" data-testid="wallets-list">
-              {pricesQuery.isLoading ? (
+              {pricesQuery.isLoading || isLoadingBtc ? (
                 <>
                   <Skeleton className="h-20 w-full rounded-lg" />
                   <Skeleton className="h-20 w-full rounded-lg" />
@@ -294,6 +419,25 @@ export default function Dashboard() {
                 ))
               )}
             </div>
+
+            {!mnemonic && (
+              <Card className="p-4 bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900">
+                <div className="flex flex-col gap-2 text-center">
+                  <p className="text-sm text-amber-700 dark:text-amber-400">
+                    Para ver tus saldos reales, ingresa tu frase semilla
+                  </p>
+                  <WalletImportDialog onMnemonicLoaded={setMnemonic}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      data-testid="button-load-wallet"
+                    >
+                      Cargar Billetera
+                    </Button>
+                  </WalletImportDialog>
+                </div>
+              </Card>
+            )}
 
             <div className="mt-4">
               <h3 className="text-lg font-semibold text-foreground mb-3">
