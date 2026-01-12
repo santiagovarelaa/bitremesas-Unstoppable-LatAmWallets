@@ -52,6 +52,9 @@ API Endpoints:
 - `POST /api/btc/address` - Generate SegWit (bc1q) receive address
 - `POST /api/btc/estimate-fee` - Quote transaction fee without sending
 - `POST /api/btc/fee-rates` - Get slow/normal/fast fee rates
+- `POST /api/usdt/balance` - Fetch USDT balance from Polygon (requires mnemonic)
+- `POST /api/usdt/address` - Generate EVM address for receiving USDT on Polygon
+- `GET /api/usdt/config` - Returns USDT/Polygon configuration status
 
 ### WDK Packages Installed
 - `@tetherto/wdk` - Core wallet development kit
@@ -64,6 +67,12 @@ API Endpoints:
 - **Network**: mainnet (bitcoin)
 - **Stateless Approach**: Private keys only used locally to sign transactions
 - **Self-Custody**: Mnemonic stored in memory only, never persisted insecurely
+
+### Polygon Network Configuration
+- **RPC Provider**: Alchemy (if ALCHEMY_API_KEY set) or public polygon-rpc.com fallback
+- **Chain ID**: 137 (Polygon mainnet)
+- **USDT Contract**: 0xc2132D05D31c914a87C6611C10748AEb04B58e8F
+- **Derivation Path**: m/44'/60'/0'/0/0 (standard EVM)
 
 ### Data Storage
 - **ORM**: Drizzle ORM with PostgreSQL dialect
@@ -109,15 +118,17 @@ Custom orange/red theme inspired by fintech apps like Aqua Wallet:
 
 ## Current Status
 
-The app has complete Bitcoin on-chain functionality:
+The app has complete Bitcoin and USDT on-chain functionality:
 1. Landing page with feature showcase
 2. Onboarding flow with real WDK seed generation
 3. Dashboard with 4 wallet types and MXN prices
-4. Bitcoin balance fetching from mainnet
-5. SegWit (bc1q) address generation
+4. Bitcoin balance fetching from mainnet via Electrum
+5. SegWit (bc1q) address generation for BTC
 6. Fee estimation without sending
 7. Dark/Light theme support
 8. Secure wallet import/unload
+9. USDT balance fetching from Polygon network
+10. EVM address generation for receiving USDT
 
 ### Next Steps for Full Implementation
 1. Configure ALCHEMY_API_KEY for Polygon USDT connectivity
