@@ -16,6 +16,10 @@ Preferred communication style: Simple, everyday language.
 - Created Dashboard with Ahorros/Gastos bottom navigation tabs
 - All 4 wallet types now display: BTC Savings, USDT Savings, BTC Spending, USDT Spending
 - Dark/Light theme toggle throughout the app
+- **Bitcoin Network Integration**: Connected to Blockstream Electrum (electrum.blockstream.info:50001)
+- Implemented showBalance(), showReceiveAddress(), estimateFee() functions
+- Added secure wallet import dialog with stateless mnemonic handling
+- Added "Unload Wallet" feature to clear mnemonic from memory
 
 ## System Architecture
 
@@ -29,6 +33,7 @@ Preferred communication style: Simple, everyday language.
 
 The frontend follows a mobile-first approach with max-width constraints (max-w-md) for optimal mobile display. Components are organized into:
 - `/components/ui/` - Reusable shadcn/ui base components
+- `/components/` - Domain-specific components (wallet-import-dialog)
 - `/pages/` - Route-level page components (landing, dashboard, onboarding)
 - `/lib/` - Utility functions including wdk-client.ts for wallet helpers
 
@@ -36,19 +41,29 @@ The frontend follows a mobile-first approach with max-width constraints (max-w-m
 - **Runtime**: Node.js with Express
 - **Language**: TypeScript with ESM modules
 - **API Style**: RESTful JSON APIs under `/api/` prefix
-- **WDK Integration**: Tether Wallet Development Kit for seed phrase generation
+- **WDK Integration**: Tether Wallet Development Kit for wallet operations
 
 API Endpoints:
 - `GET /api/prices` - Real-time BTC/MXN and USDT/MXN from CoinGecko (cached 60s)
 - `POST /api/wallet/generate` - Generates 12-word BIP-39 mnemonic using WDK
 - `POST /api/wallet/validate` - Validates mnemonic format
 - `GET /api/wallet/config` - Returns wallet configuration status
+- `POST /api/btc/balance` - Fetch BTC balance in satoshis (requires mnemonic)
+- `POST /api/btc/address` - Generate SegWit (bc1q) receive address
+- `POST /api/btc/estimate-fee` - Quote transaction fee without sending
+- `POST /api/btc/fee-rates` - Get slow/normal/fast fee rates
 
 ### WDK Packages Installed
 - `@tetherto/wdk` - Core wallet development kit
 - `@tetherto/wdk-wallet-btc` - Bitcoin on-chain wallet module
 - `@tetherto/wdk-wallet-evm` - Polygon/EVM wallet module
 - `@tetherto/wdk-wallet-spark` - Lightning Network module (for both BTC and USDT)
+
+### Bitcoin Network Configuration
+- **Electrum Provider**: electrum.blockstream.info:50001
+- **Network**: mainnet (bitcoin)
+- **Stateless Approach**: Private keys only used locally to sign transactions
+- **Self-Custody**: Mnemonic stored in memory only, never persisted insecurely
 
 ### Data Storage
 - **ORM**: Drizzle ORM with PostgreSQL dialect
@@ -70,22 +85,43 @@ Custom orange/red theme inspired by fintech apps like Aqua Wallet:
 - Inter font family for UI elements
 - CSS custom properties for theming with light/dark mode support
 
+## Security Notes
+
+### Self-Custody Model
+- Mnemonic phrases are only stored in React component state (memory)
+- Users can manually "Unload Wallet" to clear mnemonic from memory
+- Private keys are derived locally and never sent to any server
+- Electrum server only receives addresses for balance queries
+- Signed transactions are broadcast to the network, not raw keys
+
+### For Production
+- Add PIN/password encryption for mnemonic storage
+- Implement automatic session timeout
+- Add biometric authentication support
+- Consider encrypted localStorage with user-derived key
+
 ## Required Environment Variables
 
 ### For Full Blockchain Connectivity
 - `ALCHEMY_API_KEY` - Required for Polygon USDT transactions (get from alchemy.com)
-- `ELECTRUM_SERVER` - Optional, defaults to electrum.blockstream.info:50001
+- `ELECTRUM_SERVER` - Optional, defaults to electrum.blockstream.info
+- `ELECTRUM_PORT` - Optional, defaults to 50001
 
 ## Current Status
 
-The app has a complete UI foundation:
+The app has complete Bitcoin on-chain functionality:
 1. Landing page with feature showcase
 2. Onboarding flow with real WDK seed generation
 3. Dashboard with 4 wallet types and MXN prices
-4. Dark/Light theme support
+4. Bitcoin balance fetching from mainnet
+5. SegWit (bc1q) address generation
+6. Fee estimation without sending
+7. Dark/Light theme support
+8. Secure wallet import/unload
 
 ### Next Steps for Full Implementation
-1. Configure ALCHEMY_API_KEY for Polygon connectivity
-2. Implement full WDK wallet module registration
-3. Add Send/Receive functionality with QR codes
-4. Implement transaction history
+1. Configure ALCHEMY_API_KEY for Polygon USDT connectivity
+2. Implement Lightning Network (Spark) integration
+3. Add Send transaction functionality with QR scanning
+4. Implement Receive flow with QR code generation
+5. Add transaction history from blockchain

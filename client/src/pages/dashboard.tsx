@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +23,7 @@ import {
   Check,
   RefreshCw,
   Loader2,
+  LogOut,
 } from "lucide-react";
 import {
   createDefaultWallets,
@@ -168,6 +169,17 @@ export default function Dashboard() {
     }
   };
 
+  const handleUnloadWallet = () => {
+    setMnemonic(null);
+    setBtcBalance(null);
+    setBtcAddress(null);
+    setWallets(createDefaultWallets());
+    toast({
+      title: "Billetera descargada",
+      description: "Tu frase semilla ha sido eliminada de la memoria",
+    });
+  };
+
   const handleCopyAddress = async () => {
     if (!btcAddress) return;
     try {
@@ -251,19 +263,21 @@ export default function Dashboard() {
             <span className="font-bold text-xl text-foreground">Bitremesas</span>
           </div>
           <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={loadBtcData}
-              disabled={isLoadingBtc || !mnemonic}
-              data-testid="button-refresh"
-            >
-              {isLoadingBtc ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                <RefreshCw className="w-5 h-5" />
-              )}
-            </Button>
+            {mnemonic && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={loadBtcData}
+                disabled={isLoadingBtc}
+                data-testid="button-refresh"
+              >
+                {isLoadingBtc ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <RefreshCw className="w-5 h-5" />
+                )}
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="icon"
@@ -272,6 +286,16 @@ export default function Dashboard() {
             >
               {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
             </Button>
+            {mnemonic && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleUnloadWallet}
+                data-testid="button-unload-wallet"
+              >
+                <LogOut className="w-5 h-5" />
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="icon"

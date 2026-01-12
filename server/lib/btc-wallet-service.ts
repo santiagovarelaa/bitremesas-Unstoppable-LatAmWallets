@@ -80,17 +80,14 @@ export class BtcWalletService {
     toAddress: string,
     amountSats: number
   ): Promise<BtcFeeEstimate> {
-    const wdk = this.createWdk(mnemonic);
+    const btcManager = new WalletManagerBtc(mnemonic.join(" "), ELECTRUM_CONFIG as any);
     
     try {
-      const btcManager = new WalletManagerBtc(mnemonic.join(" "), ELECTRUM_CONFIG as any);
       const feeRates = await btcManager.getFeeRates();
       
       const estimatedVbytes = 140;
       const normalRate = Number(feeRates.normal);
       const normalFee = Math.ceil(normalRate * estimatedVbytes);
-      
-      btcManager.dispose();
       
       return {
         feeSats: normalFee.toString(),
@@ -99,7 +96,7 @@ export class BtcWalletService {
         priority: "normal",
       };
     } finally {
-      wdk.dispose();
+      btcManager.dispose();
     }
   }
 
