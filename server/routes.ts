@@ -92,25 +92,11 @@ export async function registerRoutes(
 
   app.get("/api/wallet/config", async (req, res) => {
     try {
-      const config = WdkService.getDefaultConfig();
       res.json({
-        hasAlchemyKey: !!process.env.ALCHEMY_API_KEY,
-        hasElectrumServer: !!process.env.ELECTRUM_SERVER,
-        sparkNetwork: config.sparkNetwork,
-        requiredEnvVars: [
-          {
-            key: "ALCHEMY_API_KEY",
-            description: "Alchemy API key for Polygon/EVM transactions",
-            required: true,
-            configured: !!process.env.ALCHEMY_API_KEY,
-          },
-          {
-            key: "ELECTRUM_SERVER",
-            description: "Electrum server for Bitcoin on-chain (optional, has default)",
-            required: false,
-            configured: !!process.env.ELECTRUM_SERVER,
-          },
-        ],
+        polygonReady: !!process.env.ALCHEMY_API_KEY,
+        bitcoinReady: true,
+        sparkReady: true,
+        network: "mainnet",
       });
     } catch (error) {
       res.status(500).json({ error: "Failed to get config" });

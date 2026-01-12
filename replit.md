@@ -8,6 +8,15 @@ Bitremesas is a cryptocurrency remittance wallet application designed for Latin 
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes (January 2026)
+
+- Added complete onboarding flow with WDK-powered seed phrase generation
+- Implemented 12-word BIP-39 mnemonic display with backup confirmation
+- Integrated real CoinGecko API for live BTC/MXN and USDT/MXN prices (60-second cache)
+- Created Dashboard with Ahorros/Gastos bottom navigation tabs
+- All 4 wallet types now display: BTC Savings, USDT Savings, BTC Spending, USDT Spending
+- Dark/Light theme toggle throughout the app
+
 ## System Architecture
 
 ### Frontend Architecture
@@ -20,25 +29,31 @@ Preferred communication style: Simple, everyday language.
 
 The frontend follows a mobile-first approach with max-width constraints (max-w-md) for optimal mobile display. Components are organized into:
 - `/components/ui/` - Reusable shadcn/ui base components
-- `/components/wallet/` - Domain-specific wallet components (ActionButtons, BalanceDisplay, WalletCard, etc.)
 - `/pages/` - Route-level page components (landing, dashboard, onboarding)
+- `/lib/` - Utility functions including wdk-client.ts for wallet helpers
 
 ### Backend Architecture
 - **Runtime**: Node.js with Express
 - **Language**: TypeScript with ESM modules
 - **API Style**: RESTful JSON APIs under `/api/` prefix
-- **Development Server**: Vite middleware for HMR during development
-- **Production Build**: esbuild bundles server code, Vite builds client assets
+- **WDK Integration**: Tether Wallet Development Kit for seed phrase generation
 
-The server provides minimal API endpoints currently:
-- `/api/prices` - Returns mock BTC/MXN and USDT/MXN exchange rates
-- `/api/wallet/generate` - Generates mock mnemonic seed phrases
+API Endpoints:
+- `GET /api/prices` - Real-time BTC/MXN and USDT/MXN from CoinGecko (cached 60s)
+- `POST /api/wallet/generate` - Generates 12-word BIP-39 mnemonic using WDK
+- `POST /api/wallet/validate` - Validates mnemonic format
+- `GET /api/wallet/config` - Returns wallet configuration status
+
+### WDK Packages Installed
+- `@tetherto/wdk` - Core wallet development kit
+- `@tetherto/wdk-wallet-btc` - Bitcoin on-chain wallet module
+- `@tetherto/wdk-wallet-evm` - Polygon/EVM wallet module
+- `@tetherto/wdk-wallet-spark` - Lightning Network module (for both BTC and USDT)
 
 ### Data Storage
 - **ORM**: Drizzle ORM with PostgreSQL dialect
 - **Schema Location**: `/shared/schema.ts` - Contains user, wallet, and transaction type definitions
-- **Current State**: In-memory storage class (`MemStorage`) for development; database schema prepared for PostgreSQL migration
-- **Session Storage**: connect-pg-simple available for PostgreSQL session storage
+- **Current State**: In-memory storage class (`MemStorage`) for development
 
 ### Shared Code
 The `/shared/` directory contains code shared between frontend and backend:
@@ -49,29 +64,28 @@ The `/shared/` directory contains code shared between frontend and backend:
 ### Design System
 Custom orange/red theme inspired by fintech apps like Aqua Wallet:
 - Primary color: Orange (HSL 24 95% 53%)
+- Bitcoin color: Orange for BTC wallets
+- USDT color: Teal for stablecoin wallets
+- Lightning color: Yellow for instant payments
 - Inter font family for UI elements
 - CSS custom properties for theming with light/dark mode support
-- Spacing system using Tailwind's 2, 4, 6, 8 unit scale
 
-## External Dependencies
+## Required Environment Variables
 
-### Database
-- **PostgreSQL**: Primary database (requires DATABASE_URL environment variable)
-- **Drizzle Kit**: Database migration tooling (`npm run db:push`)
+### For Full Blockchain Connectivity
+- `ALCHEMY_API_KEY` - Required for Polygon USDT transactions (get from alchemy.com)
+- `ELECTRUM_SERVER` - Optional, defaults to electrum.blockstream.info:50001
 
-### UI Framework
-- **Radix UI**: Complete primitive component library (dialog, dropdown, tabs, etc.)
-- **shadcn/ui**: Pre-built component patterns using Radix primitives
-- **Lucide React**: Icon library
+## Current Status
 
-### Build & Development
-- **Vite**: Frontend build tool with React plugin
-- **esbuild**: Server-side bundling for production
-- **tsx**: TypeScript execution for development
+The app has a complete UI foundation:
+1. Landing page with feature showcase
+2. Onboarding flow with real WDK seed generation
+3. Dashboard with 4 wallet types and MXN prices
+4. Dark/Light theme support
 
-### Fonts
-- Google Fonts: Inter, DM Sans, Geist Mono, Fira Code, Architects Daughter
-
-### State & Data Fetching
-- **TanStack React Query**: Server state management and caching
-- **react-hook-form**: Form handling with Zod resolver integration
+### Next Steps for Full Implementation
+1. Configure ALCHEMY_API_KEY for Polygon connectivity
+2. Implement full WDK wallet module registration
+3. Add Send/Receive functionality with QR codes
+4. Implement transaction history
