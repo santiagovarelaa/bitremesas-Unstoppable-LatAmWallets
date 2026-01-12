@@ -28,6 +28,19 @@ export interface BtcFeeEstimate {
   priority: "normal" | "fast" | "slow";
 }
 
+export interface BtcSendResult {
+  txHash: string;
+  feeSats: string;
+  amountSats: string;
+  toAddress: string;
+}
+
+export interface BtcQuoteResult {
+  feeSats: string;
+  totalSats: string;
+  amountSats: string;
+}
+
 export class BtcWalletService {
   private static createWdk(mnemonic: string[]) {
     const seedPhrase = mnemonic.join(" ");
@@ -146,5 +159,57 @@ export class BtcWalletService {
       port: ELECTRUM_CONFIG.electrum.port,
       network: ELECTRUM_CONFIG.network,
     };
+  }
+
+  static async quoteSend(
+    mnemonic: string[],
+    toAddress: string,
+    amountSats: number
+  ): Promise<BtcQuoteResult> {
+    const wdk = this.createWdk(mnemonic);
+
+    try {
+      const account = await wdk.getAccount("bitcoin", 0);
+      const quote = await account.quoteSendTransaction({
+        to: toAddress,
+        value: BigInt(amountSats),
+      });
+
+      const feeSats = quote.fee.toString();
+      const totalSats = (amountSats + Number(quote.fee)).toString();
+
+      return {
+        feeSats,
+        totalSats,
+        amountSats: amountSats.toString(),
+      };
+    } finally {
+      wdk.dispose();
+    }
+  }
+
+  static async sendTransaction(
+    mnemonic: string[],
+    toAddress: string,
+    amountSats: number
+  ): Promise<BtcSendResult> {
+    const wdk = this.createWdk(mnemonic);
+
+    try {
+      const account = await wdk.getAccount("bitcoin", 0);
+      const result = await account.sendTransaction({
+        to: toAddress,
+        value: BigInt(amountSats),
+      });
+
+      return {
+        txHash: result.hash,
+        feeSats: result.fee.toString(),
+        amountSats: amountSats.toString(),
+        toAddress,
+      };
+    } finally {
+      wdk.dispose();
+    }
   }
 }

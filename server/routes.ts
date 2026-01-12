@@ -228,5 +228,109 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/btc/quote-send", async (req, res) => {
+    try {
+      const { mnemonic, toAddress, amountSats } = req.body;
+      const mnemonicResult = mnemonicSchema.safeParse({ mnemonic });
+      if (!mnemonicResult.success) {
+        return res.status(400).json({ error: "Invalid mnemonic format" });
+      }
+      if (!toAddress || typeof toAddress !== "string") {
+        return res.status(400).json({ error: "Invalid address" });
+      }
+      if (!amountSats || typeof amountSats !== "number" || amountSats <= 0) {
+        return res.status(400).json({ error: "Invalid amount" });
+      }
+
+      const quote = await BtcWalletService.quoteSend(
+        mnemonicResult.data.mnemonic,
+        toAddress,
+        amountSats
+      );
+      res.json(quote);
+    } catch (error) {
+      console.error("Error quoting BTC send:", error);
+      res.status(500).json({ error: "Failed to quote transaction" });
+    }
+  });
+
+  app.post("/api/btc/send", async (req, res) => {
+    try {
+      const { mnemonic, toAddress, amountSats } = req.body;
+      const mnemonicResult = mnemonicSchema.safeParse({ mnemonic });
+      if (!mnemonicResult.success) {
+        return res.status(400).json({ error: "Invalid mnemonic format" });
+      }
+      if (!toAddress || typeof toAddress !== "string") {
+        return res.status(400).json({ error: "Invalid address" });
+      }
+      if (!amountSats || typeof amountSats !== "number" || amountSats <= 0) {
+        return res.status(400).json({ error: "Invalid amount" });
+      }
+
+      const result = await BtcWalletService.sendTransaction(
+        mnemonicResult.data.mnemonic,
+        toAddress,
+        amountSats
+      );
+      res.json(result);
+    } catch (error) {
+      console.error("Error sending BTC:", error);
+      res.status(500).json({ error: "Failed to send transaction" });
+    }
+  });
+
+  app.post("/api/usdt/quote-send", async (req, res) => {
+    try {
+      const { mnemonic, toAddress, amount } = req.body;
+      const mnemonicResult = mnemonicSchema.safeParse({ mnemonic });
+      if (!mnemonicResult.success) {
+        return res.status(400).json({ error: "Invalid mnemonic format" });
+      }
+      if (!toAddress || typeof toAddress !== "string") {
+        return res.status(400).json({ error: "Invalid address" });
+      }
+      if (!amount || typeof amount !== "string") {
+        return res.status(400).json({ error: "Invalid amount" });
+      }
+
+      const quote = await EvmWalletService.quoteSendUsdt(
+        mnemonicResult.data.mnemonic,
+        toAddress,
+        amount
+      );
+      res.json(quote);
+    } catch (error) {
+      console.error("Error quoting USDT send:", error);
+      res.status(500).json({ error: "Failed to quote transaction" });
+    }
+  });
+
+  app.post("/api/usdt/send", async (req, res) => {
+    try {
+      const { mnemonic, toAddress, amount } = req.body;
+      const mnemonicResult = mnemonicSchema.safeParse({ mnemonic });
+      if (!mnemonicResult.success) {
+        return res.status(400).json({ error: "Invalid mnemonic format" });
+      }
+      if (!toAddress || typeof toAddress !== "string") {
+        return res.status(400).json({ error: "Invalid address" });
+      }
+      if (!amount || typeof amount !== "string") {
+        return res.status(400).json({ error: "Invalid amount" });
+      }
+
+      const result = await EvmWalletService.sendUsdt(
+        mnemonicResult.data.mnemonic,
+        toAddress,
+        amount
+      );
+      res.json(result);
+    } catch (error) {
+      console.error("Error sending USDT:", error);
+      res.status(500).json({ error: "Failed to send transaction" });
+    }
+  });
+
   return httpServer;
 }

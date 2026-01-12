@@ -15,6 +15,19 @@ export interface EvmAddressData {
   network: string;
 }
 
+export interface EvmSendResult {
+  txHash: string;
+  feeWei: string;
+  amount: string;
+  toAddress: string;
+}
+
+export interface EvmQuoteResult {
+  feeWei: string;
+  feeUsdt: string;
+  amount: string;
+}
+
 export class EvmWalletService {
   private static getPolygonRpcUrl(): string {
     const alchemyKey = process.env.ALCHEMY_API_KEY;
@@ -81,5 +94,67 @@ export class EvmWalletService {
 
   static isConfigured(): boolean {
     return !!process.env.ALCHEMY_API_KEY;
+  }
+
+  static async quoteSendUsdt(
+    mnemonic: string[],
+    toAddress: string,
+    amountUsdt: string
+  ): Promise<EvmQuoteResult> {
+    const wdk = this.createWdk(mnemonic);
+
+    try {
+      const account = await wdk.getAccount("polygon", 0);
+      const amountRaw = BigInt(Math.floor(parseFloat(amountUsdt) * 1e6));
+
+      const quote = await account.quoteSendTransaction({
+        to: POLYGON_USDT_CONTRACT,
+        value: BigInt(0),
+        data: this.encodeTransferData(toAddress, amountRaw),
+      } as any);
+
+      return {
+        feeWei: quote.fee.toString(),
+        feeUsdt: (Number(quote.fee) / 1e18).toFixed(6),
+        amount: amountUsdt,
+      };
+    } finally {
+      wdk.dispose();
+    }
+  }
+
+  static async sendUsdt(
+    mnemonic: string[],
+    toAddress: string,
+    amountUsdt: string
+  ): Promise<EvmSendResult> {
+    const wdk = this.createWdk(mnemonic);
+
+    try {
+      const account = await wdk.getAccount("polygon", 0);
+      const amountRaw = BigInt(Math.floor(parseFloat(amountUsdt) * 1e6));
+
+      const result = await account.sendTransaction({
+        to: POLYGON_USDT_CONTRACT,
+        value: BigInt(0),
+        data: this.encodeTransferData(toAddress, amountRaw),
+      } as any);
+
+      return {
+        txHash: result.hash,
+        feeWei: result.fee.toString(),
+        amount: amountUsdt,
+        toAddress,
+      };
+    } finally {
+      wdk.dispose();
+    }
+  }
+
+  private static encodeTransferData(to: string, amount: bigint): string {
+    const methodId = "0xa9059cbb";
+    const paddedAddress = to.slice(2).padStart(64, "0");
+    const paddedAmount = amount.toString(16).padStart(64, "0");
+    return methodId + paddedAddress + paddedAmount;
   }
 }
