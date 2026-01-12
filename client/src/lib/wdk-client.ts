@@ -130,3 +130,25 @@ export async function fetchAllFeeRates(mnemonic: string[]): Promise<{
   const response = await apiRequest("POST", "/api/btc/fee-rates", { mnemonic });
   return response.json();
 }
+
+export interface UsdtBalanceData {
+  balanceUsdt: string;
+  balanceRaw: string;
+  address: string;
+  network: string;
+}
+
+export interface UsdtAddressData {
+  address: string;
+  network: string;
+}
+
+export async function fetchUsdtBalance(mnemonic: string[]): Promise<UsdtBalanceData> {
+  const response = await apiRequest("POST", "/api/usdt/balance", { mnemonic });
+  return response.json();
+}
+
+export async function fetchUsdtAddress(mnemonic: string[]): Promise<UsdtAddressData> {
+  const response = await apiRequest("POST", "/api/usdt/address", { mnemonic });
+  return response.json();
+}

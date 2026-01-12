@@ -32,8 +32,12 @@ import {
   formatSatsToBtc,
   fetchBtcBalance,
   fetchBtcAddress,
+  fetchUsdtBalance,
+  fetchUsdtAddress,
   type BtcBalanceData,
   type BtcAddressData,
+  type UsdtBalanceData,
+  type UsdtAddressData,
 } from "@/lib/wdk-client";
 import { apiRequest } from "@/lib/queryClient";
 import type { WalletBalance, PriceData } from "@shared/schema";
@@ -51,8 +55,11 @@ export default function Dashboard() {
   const [mnemonic, setMnemonic] = useState<string[] | null>(null);
   const [btcBalance, setBtcBalance] = useState<BtcBalanceData | null>(null);
   const [btcAddress, setBtcAddress] = useState<BtcAddressData | null>(null);
+  const [usdtBalance, setUsdtBalance] = useState<UsdtBalanceData | null>(null);
+  const [usdtAddress, setUsdtAddress] = useState<UsdtAddressData | null>(null);
   const [hasCopied, setHasCopied] = useState(false);
   const [isLoadingBtc, setIsLoadingBtc] = useState(false);
+  const [isLoadingUsdt, setIsLoadingUsdt] = useState(false);
   const [, navigate] = useLocation();
   const { toast } = useToast();
 
@@ -77,6 +84,7 @@ export default function Dashboard() {
   useEffect(() => {
     if (mnemonic && mnemonic.length === 12) {
       loadBtcData();
+      loadUsdtData();
     }
   }, [mnemonic]);
 
@@ -106,6 +114,35 @@ export default function Dashboard() {
       });
     } finally {
       setIsLoadingBtc(false);
+    }
+  };
+
+  const loadUsdtData = async () => {
+    if (!mnemonic) return;
+    setIsLoadingUsdt(true);
+    try {
+      const [balanceData, addressData] = await Promise.all([
+        fetchUsdtBalance(mnemonic),
+        fetchUsdtAddress(mnemonic),
+      ]);
+      setUsdtBalance(balanceData);
+      setUsdtAddress(addressData);
+      setWallets((prev) =>
+        prev.map((w) =>
+          w.type === "usdt_savings"
+            ? { ...w, balance: balanceData.balanceUsdt, address: addressData.address }
+            : w
+        )
+      );
+    } catch (error) {
+      console.error("Error loading USDT data:", error);
+      toast({
+        title: "Error",
+        description: "No se pudo conectar con la red Polygon",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoadingUsdt(false);
     }
   };
 
@@ -173,11 +210,18 @@ export default function Dashboard() {
     setMnemonic(null);
     setBtcBalance(null);
     setBtcAddress(null);
+    setUsdtBalance(null);
+    setUsdtAddress(null);
     setWallets(createDefaultWallets());
     toast({
       title: "Billetera descargada",
       description: "Tu frase semilla ha sido eliminada de la memoria",
     });
+  };
+
+  const loadAllData = async () => {
+    if (!mnemonic) return;
+    await Promise.all([loadBtcData(), loadUsdtData()]);
   };
 
   const handleCopyAddress = async () => {
@@ -267,11 +311,11 @@ export default function Dashboard() {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={loadBtcData}
-                disabled={isLoadingBtc}
+                onClick={loadAllData}
+                disabled={isLoadingBtc || isLoadingUsdt}
                 data-testid="button-refresh"
               >
-                {isLoadingBtc ? (
+                {isLoadingBtc || isLoadingUsdt ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
                 ) : (
                   <RefreshCw className="w-5 h-5" />
@@ -328,6 +372,11 @@ export default function Dashboard() {
                   {btcBalance.balanceBtc} BTC = {btcBalance.balanceSats} sats
                 </span>
               )}
+              {usdtBalance && (
+                <span className="text-sm text-muted-foreground">
+                  {usdtBalance.balanceUsdt} USDT (Polygon)
+                </span>
+              )}
             </div>
 
             {btcAddress && (
@@ -350,6 +399,35 @@ export default function Dashboard() {
                     ) : (
                       <Copy className="w-4 h-4" />
                     )}
+                  </Button>
+                </div>
+              </Card>
+            )}
+
+            {usdtAddress && (
+              <Card className="p-3 bg-muted/50">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                    <span className="text-xs text-muted-foreground">Direccion USDT (Polygon)</span>
+                    <code className="text-xs font-mono truncate" data-testid="usdt-address">
+                      {usdtAddress.address}
+                    </code>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={async () => {
+                      if (!usdtAddress) return;
+                      try {
+                        await navigator.clipboard.writeText(usdtAddress.address);
+                        toast({ title: "Copiado", description: "Direccion USDT copiada" });
+                      } catch {
+                        toast({ title: "Error", variant: "destructive" });
+                      }
+                    }}
+                    data-testid="button-copy-usdt-address"
+                  >
+                    <Copy className="w-4 h-4" />
                   </Button>
                 </div>
               </Card>
@@ -390,7 +468,7 @@ export default function Dashboard() {
             </div>
 
             <div className="flex flex-col gap-3" data-testid="wallets-list">
-              {pricesQuery.isLoading || isLoadingBtc ? (
+              {pricesQuery.isLoading || isLoadingBtc || isLoadingUsdt ? (
                 <>
                   <Skeleton className="h-20 w-full rounded-lg" />
                   <Skeleton className="h-20 w-full rounded-lg" />

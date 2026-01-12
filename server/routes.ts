@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { WdkService } from "./lib/wdk-service";
 import { BtcWalletService } from "./lib/btc-wallet-service";
+import { EvmWalletService } from "./lib/evm-wallet-service";
 import { mnemonicSchema } from "@shared/schema";
 
 const COINGECKO_API = "https://api.coingecko.com/api/v3";
@@ -182,6 +183,48 @@ export async function registerRoutes(
     } catch (error) {
       console.error("Error fetching fee rates:", error);
       res.status(500).json({ error: "Failed to fetch fee rates" });
+    }
+  });
+
+  app.post("/api/usdt/balance", async (req, res) => {
+    try {
+      const result = mnemonicSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: "Invalid mnemonic format" });
+      }
+
+      const balance = await EvmWalletService.showBalance(result.data.mnemonic);
+      res.json(balance);
+    } catch (error) {
+      console.error("Error fetching USDT balance:", error);
+      res.status(500).json({ error: "Failed to fetch USDT balance" });
+    }
+  });
+
+  app.post("/api/usdt/address", async (req, res) => {
+    try {
+      const result = mnemonicSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: "Invalid mnemonic format" });
+      }
+
+      const address = await EvmWalletService.showAddress(result.data.mnemonic);
+      res.json(address);
+    } catch (error) {
+      console.error("Error generating USDT address:", error);
+      res.status(500).json({ error: "Failed to generate USDT address" });
+    }
+  });
+
+  app.get("/api/usdt/config", async (req, res) => {
+    try {
+      res.json({
+        configured: EvmWalletService.isConfigured(),
+        network: "polygon",
+        contract: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F",
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to get USDT config" });
     }
   });
 
