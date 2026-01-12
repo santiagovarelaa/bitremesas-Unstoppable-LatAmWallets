@@ -81,6 +81,18 @@ export default {
           busy: "rgb(239 68 68)",
           offline: "rgb(156 163 175)",
         },
+        bitcoin: {
+          DEFAULT: "hsl(var(--bitcoin) / <alpha-value>)",
+          foreground: "hsl(var(--bitcoin-foreground) / <alpha-value>)",
+        },
+        lightning: {
+          DEFAULT: "hsl(var(--lightning) / <alpha-value>)",
+          foreground: "hsl(var(--lightning-foreground) / <alpha-value>)",
+        },
+        usdt: {
+          DEFAULT: "hsl(var(--usdt) / <alpha-value>)",
+          foreground: "hsl(var(--usdt-foreground) / <alpha-value>)",
+        },
       },
       fontFamily: {
         sans: ["var(--font-sans)"],
