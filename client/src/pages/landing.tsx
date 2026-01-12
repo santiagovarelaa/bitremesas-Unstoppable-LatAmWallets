@@ -16,10 +16,12 @@ import {
   Sun
 } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
 import bitremesasLogo from "@assets/PHOTO-2023-10-24-17-37-27_(1)_1768253238405.jpg";
 
 export default function Landing() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [, navigate] = useLocation();
 
   useEffect(() => {
     const stored = localStorage.getItem("bitremesas-theme") as "light" | "dark";
@@ -28,6 +30,10 @@ export default function Landing() {
       document.documentElement.classList.toggle("dark", stored === "dark");
     }
   }, []);
+
+  const handleGetStarted = () => {
+    navigate("/onboarding");
+  };
 
   const toggleTheme = () => {
     const newTheme = theme === "light" ? "dark" : "light";
@@ -116,7 +122,7 @@ export default function Landing() {
             >
               {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
             </Button>
-            <Button variant="default" className="gap-2" data-testid="button-get-started">
+            <Button variant="default" className="gap-2" onClick={handleGetStarted} data-testid="button-get-started">
               Comenzar
               <ChevronRight className="w-4 h-4" />
             </Button>
@@ -142,7 +148,7 @@ export default function Landing() {
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-4">
-              <Button size="lg" className="gap-2 w-full sm:w-auto" data-testid="button-create-wallet">
+              <Button size="lg" className="gap-2 w-full sm:w-auto" onClick={handleGetStarted} data-testid="button-create-wallet">
                 Crear Billetera
                 <ArrowRight className="w-5 h-5" />
               </Button>
@@ -252,7 +258,7 @@ export default function Landing() {
                 <p className="text-muted-foreground max-w-md">
                   Crea tu billetera en segundos. Sin KYC, sin limites, sin permisos.
                 </p>
-                <Button size="lg" className="gap-2" data-testid="button-cta-create">
+                <Button size="lg" className="gap-2" onClick={handleGetStarted} data-testid="button-cta-create">
                   Crear Mi Billetera
                   <ArrowRight className="w-5 h-5" />
                 </Button>
