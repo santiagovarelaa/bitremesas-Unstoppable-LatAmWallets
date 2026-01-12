@@ -43,7 +43,7 @@ import { apiRequest } from "@/lib/queryClient";
 import type { WalletBalance, PriceData } from "@shared/schema";
 import { WalletImportDialog } from "@/components/wallet-import-dialog";
 import { SendFundsDialog } from "@/components/send-funds-dialog";
-import bitremesasLogo from "@assets/PHOTO-2023-10-24-17-37-27_(1)_1768253238405.jpg";
+import bitremesasLogo from "@assets/PHOTO-2023-10-24-17-37-27_(1)_1768259247490.jpg";
 
 type Tab = "ahorros" | "gastos";
 
@@ -298,11 +298,11 @@ export default function Dashboard() {
           <div className="flex items-center gap-3">
             <img
               src={bitremesasLogo}
-              alt="Bitremesas"
-              className="w-10 h-10 rounded-lg object-cover"
+              alt="bitremesas"
+              className="w-9 h-9 object-contain"
               data-testid="header-logo"
             />
-            <span className="font-bold text-xl text-foreground">bitremesas</span>
+            <span className="font-bold text-xl bg-gradient-to-r from-primary to-destructive bg-clip-text text-transparent">bitremesas</span>
           </div>
           <div className="flex items-center gap-1">
             {mnemonic && (

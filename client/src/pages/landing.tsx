@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import bitremesasLogo from "@assets/PHOTO-2023-10-24-17-37-27_(1)_1768253238405.jpg";
+import bitremesasLogo from "@assets/PHOTO-2023-10-24-17-37-27_(1)_1768259247490.jpg";
 
 export default function Landing() {
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -104,14 +104,14 @@ export default function Landing() {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-sm">
         <div className="max-w-5xl mx-auto flex items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <img
               src={bitremesasLogo}
-              alt="Bitremesas"
-              className="w-10 h-10 rounded-lg object-cover shadow-sm"
+              alt="bitremesas"
+              className="w-9 h-9 object-contain"
               data-testid="header-logo"
             />
-            <span className="font-bold text-xl text-foreground">bitremesas</span>
+            <span className="font-bold text-xl bg-gradient-to-r from-primary to-destructive bg-clip-text text-transparent">bitremesas</span>
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -131,15 +131,24 @@ export default function Landing() {
       </header>
 
       <main>
-        <section className="py-16 px-4 md:py-24">
-          <div className="max-w-3xl mx-auto text-center flex flex-col gap-6">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight">
-              Remesas <span className="text-primary">Imparables</span>
-            </h1>
+        <section className="py-20 px-4 md:py-32 bg-gradient-to-b from-primary/5 via-background to-background">
+          <div className="max-w-4xl mx-auto text-center flex flex-col items-center gap-8">
+            <img
+              src={bitremesasLogo}
+              alt="bitremesas"
+              className="w-32 h-32 md:w-40 md:h-40 object-contain drop-shadow-lg"
+              data-testid="hero-logo"
+            />
             
-            <p className="text-xl md:text-2xl text-muted-foreground font-medium">
-              Latinoamerica sin limites
-            </p>
+            <div className="flex flex-col gap-4">
+              <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-foreground leading-tight tracking-tight">
+                Remesas <span className="bg-gradient-to-r from-primary to-destructive bg-clip-text text-transparent">Imparables</span>
+              </h1>
+              
+              <p className="text-xl md:text-2xl text-muted-foreground font-medium">
+                Mueve tu dinero en Latinoamerica sin limites
+              </p>
+            </div>
 
             <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
               La billetera Bitcoin y USDT mas rapida para remesas. 
@@ -147,14 +156,14 @@ export default function Landing() {
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-4">
-              <Button size="lg" className="gap-2 w-full sm:w-auto" onClick={handleGetStarted} data-testid="button-create-wallet">
-                Crear Billetera
+              <Button size="lg" className="gap-2 w-full sm:w-auto text-base px-8 py-6" onClick={handleGetStarted} data-testid="button-create-wallet">
+                Crear Billetera Gratis
                 <ArrowRight className="w-5 h-5" />
               </Button>
               <Button 
                 variant="outline" 
                 size="lg" 
-                className="gap-2 w-full sm:w-auto"
+                className="gap-2 w-full sm:w-auto text-base px-8 py-6"
                 data-testid="button-learn-more"
               >
                 <Lock className="w-5 h-5" />
@@ -162,17 +171,17 @@ export default function Landing() {
               </Button>
             </div>
 
-            <div className="flex items-center justify-center gap-6 mt-8 text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-center gap-8 mt-8 text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
-                <Shield className="w-4 h-4 text-usdt" />
+                <Shield className="w-5 h-5 text-primary" />
                 <span>Auto-custodia</span>
               </div>
               <div className="flex items-center gap-2">
-                <Smartphone className="w-4 h-4 text-primary" />
-                <span>Mobile-first</span>
+                <Zap className="w-5 h-5 text-bitcoin" />
+                <span>Transacciones instantaneas</span>
               </div>
               <div className="flex items-center gap-2">
-                <Globe className="w-4 h-4 text-bitcoin" />
+                <Globe className="w-5 h-5 text-usdt" />
                 <span>Sin fronteras</span>
               </div>
             </div>
@@ -269,11 +278,11 @@ export default function Landing() {
 
       <footer className="border-t border-border py-8 px-4">
         <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <img
               src={bitremesasLogo}
-              alt="Bitremesas"
-              className="w-8 h-8 rounded-lg object-cover"
+              alt="bitremesas"
+              className="w-7 h-7 object-contain"
             />
             <span>2025 bitremesas. Remesas imparables.</span>
           </div>
