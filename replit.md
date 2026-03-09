@@ -26,7 +26,7 @@ All wallet operations go through Tether's Wallet Development Kit:
 
 The frontend follows a mobile-first approach with max-width constraints (max-w-md) for optimal mobile display. Components are organized into:
 - `/components/ui/` - Reusable shadcn/ui base components
-- `/components/` - Domain-specific components (wallet-import-dialog, send-funds-dialog)
+- `/components/` - Domain-specific components (wallet-import-dialog, send-funds-dialog, tech-stack-grid)
 - `/pages/` - Route-level page components (landing, dashboard, onboarding)
 - `/lib/` - Utility functions including wdk-client.ts for wallet helpers
 
@@ -125,7 +125,7 @@ Custom orange/red theme inspired by fintech apps:
 ## Current Status
 
 The app has complete Bitcoin on-chain and Spark/Liquid USDT functionality:
-1. Landing page with manifesto ("Infraestructura Imparable") and feature showcase
+1. Landing page with full manifesto redesign: Hero manifiesto, Tech Stack Grid (6 cards), Use Cases (Humans & AI Agents), Visual Roadmap (Stage 1 Live / Stage 2 En Desarrollo), 4 Wallets section, and Cyber-LatAm dark theme
 2. Onboarding flow with real WDK seed generation
 3. Dashboard with 4 wallet types and MXN prices
 4. Bitcoin balance fetching from mainnet via Electrum

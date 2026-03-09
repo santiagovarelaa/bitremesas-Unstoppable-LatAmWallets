@@ -1,0 +1,64 @@
+Plan de Trabajo: Bitremesas Landing Page "Manifesto & Infrastructure"
+Objetivo: Rediseñar la experiencia de usuario (UX/UI) para comunicar el "POR QUÉ" (Soberanía financiera vs. Prisión de capital) integrando visualmente el stack técnico (WDK, Liquid, Lightning, Spark) y los casos de uso (Pymes y Agentes de IA).
+
+T006: Rediseño del Hero Section (El Manifiesto)
+Detalles: Sustituir el encabezado genérico por el mensaje central.
+
+Copia: "Bitremesas: La infraestructura de remesas imparable para LatAm."
+
+Sub-texto: "Liberando el capital de la prisión financiera tradicional a través de tecnología Open-Source (WDK by Tether)."
+
+Acción: Añadir un botón primario "Lanzar Wallet" y uno secundario "Explorar Protocolo (Whitepaper/Docs)".
+
+Files: client/src/pages/landing.tsx
+
+T007: Sección "The Tech Stack of Freedom" (Resiliencia)
+Detalles: Crear una cuadrícula visual que explique por qué usamos estas redes:
+
+Lightning & Spark: Pagos instantáneos, streaming de dinero y micropagos para humanos.
+
+Liquid Network: El riel para USDT, Stablecoins de LatAm y activos del mundo real (RWA).
+
+WDK by Tether: La librería que garantiza que la wallet sea no-custodial y resistente a la censura.
+
+Componente: client/src/components/tech-stack-grid.tsx (Nuevo).
+
+T008: Sección de Casos de Uso: "Humanos & Agentes de IA"
+Detalles: Dividir esta sección en dos pilares:
+
+Para el Latinoamericano: Remesas transfronterizas sin fricción y ahorro en BTC/USDT.
+
+Para Pymes y Emprendedores de IA: Infraestructura de pagos programáticos. Explicar cómo los Agentes de IA pueden usar Bitremesas para liquidar facturas o mover capital automáticamente en LatAm.
+
+Files: client/src/pages/landing.tsx
+
+T009: El Roadmap Visual (Stage 1 & Stage 2)
+Detalles: Implementar una línea de tiempo interactiva que muestre el progreso:
+
+MVP (Actual): 4 carteras (BTC On-chain, LN, USDT ERC-20, USDT Liquid).
+
+Evolución (Próximamente): Stablecoins de toda la región, Deuda Soberana Tokenizada y RWA vía Hadron.
+
+Estética: Uso de badges "Live" y "In Development".
+
+T10: Optimización de Identidad Visual (Cyber-LatAm)
+Detalles: Refinar el tema oscuro.
+
+Acentos en Verde Tether (#26A17B) y Naranja Bitcoin (#F7931A).
+
+Fondos con gradientes sutiles y tipografía moderna (ej. Inter o Space Grotesk).
+
+Files: client/src/index.css, tailwind.config.ts.
+
+🚀 Copia y pega este prompt en Replit para ejecutar el plan:
+"Actúa como un UX Designer y Frontend Developer. Necesito transformar la Landing Page de Bitremesas en un manifiesto de libertad financiera.
+
+Mensaje Central: Usa el texto: 'Latinoamericans rely deeply on remittances, yet these systems are plagued by friction... Bitremesas is that unstoppable remittances infrastructure.'
+
+Arquitectura: Crea una sección técnica que resalte el uso de WDK by Tether como pilar, junto a Liquid, Lightning y Spark.
+
+Casos de Uso: Incluye una sección dedicada a PYMES y Agentes de IA en LatAm, explicando que esta infraestructura es programable y resiliente.
+
+Roadmap: Visualiza el Stage 1 (MVP de 4 carteras) y el Stage 2 (Stablecoins locales, Deuda Soberana y RWA vía Hadron).
+
+Usa un diseño oscuro, profesional y futurista (Cyberpunk-Latino). Mantén la coherencia con los servicios de wdk-resilience-service.ts ya creados."
