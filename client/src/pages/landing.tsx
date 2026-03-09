@@ -86,9 +86,9 @@ export default function Landing() {
     },
     {
       icon: DollarSign,
-      name: "USDT Ahorros",
-      description: "Dolares en Polygon",
-      network: "Polygon Network",
+      name: "Dolares Estables",
+      description: "USDT en Liquid/Spark",
+      network: "Spark Network",
       color: "bg-usdt text-usdt-foreground",
     },
     {
@@ -249,6 +249,48 @@ export default function Landing() {
                   </div>
                 </Card>
               ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="py-16 px-4 bg-muted/20">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-12">
+              <Badge variant="secondary" className="mb-4 text-xs">
+                <Zap className="w-3 h-3 mr-1" />
+                API-Ready para Agentes de IA en LatAm
+              </Badge>
+              <h2 className="text-3xl font-bold text-foreground mb-3">
+                Infraestructura Imparable
+              </h2>
+              <p className="text-muted-foreground max-w-2xl mx-auto">
+                La infraestructura financiera tradicional es una prision. Bitremesas es libertad.
+                Sin intermediarios, sin censura, sin limites geograficos.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Card className="p-6 text-center hover-elevate">
+                <div className="w-12 h-12 rounded-full bg-bitcoin/10 flex items-center justify-center mx-auto mb-3">
+                  <Bitcoin className="w-6 h-6 text-bitcoin" />
+                </div>
+                <h3 className="font-semibold text-card-foreground mb-1">Bitcoin On-Chain</h3>
+                <p className="text-sm text-muted-foreground">Ahorros seguros respaldados por la red mas robusta del mundo</p>
+              </Card>
+              <Card className="p-6 text-center hover-elevate">
+                <div className="w-12 h-12 rounded-full bg-lightning/10 flex items-center justify-center mx-auto mb-3">
+                  <Zap className="w-6 h-6 text-lightning" />
+                </div>
+                <h3 className="font-semibold text-card-foreground mb-1">Lightning Network</h3>
+                <p className="text-sm text-muted-foreground">Pagos instantaneos para el dia a dia</p>
+              </Card>
+              <Card className="p-6 text-center hover-elevate">
+                <div className="w-12 h-12 rounded-full bg-usdt/10 flex items-center justify-center mx-auto mb-3">
+                  <DollarSign className="w-6 h-6 text-usdt" />
+                </div>
+                <h3 className="font-semibold text-card-foreground mb-1">USDT en Liquid</h3>
+                <p className="text-sm text-muted-foreground">Dolares estables en el ecosistema Bitcoin</p>
+              </Card>
             </div>
           </div>
         </section>

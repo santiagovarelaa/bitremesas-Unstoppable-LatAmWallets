@@ -66,7 +66,7 @@ export function WalletImportDialog({ onMnemonicLoaded, children }: WalletImportD
         setWords(Array(12).fill(""));
         toast({
           title: "Billetera cargada",
-          description: "Conectando con Bitcoin y Polygon...",
+          description: "Conectando con Bitcoin y Spark...",
         });
       } else {
         toast({

@@ -23,7 +23,7 @@ import {
   Moon,
   Sun,
 } from "lucide-react";
-import bitremesasLogo from "@assets/PHOTO-2023-10-24-17-37-27_(1)_1768253238405.jpg";
+import bitremesasLogo from "@assets/PHOTO-2023-10-24-17-37-27_(1)_1768259247490.jpg";
 
 type Step = "welcome" | "features" | "generate" | "backup" | "confirm";
 
@@ -194,7 +194,7 @@ export default function Onboarding() {
                   </div>
                   <div className="flex-1">
                     <h3 className="font-semibold text-card-foreground">USDT Ahorros</h3>
-                    <p className="text-sm text-muted-foreground">Dolares en Polygon</p>
+                    <p className="text-sm text-muted-foreground">USDT en Liquid/Spark</p>
                   </div>
                   <Badge variant="secondary">USDT</Badge>
                 </div>

@@ -26,7 +26,7 @@ export interface WalletBalance {
   balance: string;
   balanceMxn: string;
   address: string;
-  network: "bitcoin" | "polygon" | "lightning";
+  network: "bitcoin" | "liquid" | "lightning" | "spark";
   icon: "bitcoin" | "usdt" | "lightning";
 }
 

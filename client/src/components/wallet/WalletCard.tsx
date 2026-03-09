@@ -36,11 +36,11 @@ export function WalletCard({ wallet, onPress }: WalletCardProps) {
         </Badge>
       );
     }
-    if (wallet.network === "polygon") {
+    if (wallet.network === "spark" || wallet.network === "liquid") {
       return (
         <Badge variant="secondary" className="text-xs gap-1 bg-usdt/10 text-usdt border-usdt/20">
           <Link className="w-3 h-3" />
-          Polygon
+          Spark/Liquid
         </Badge>
       );
     }

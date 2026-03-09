@@ -18,12 +18,12 @@ const defaultWallets: WalletBalance[] = [
   },
   {
     type: "usdt_savings",
-    name: "USDT Ahorros",
-    description: "Polygon USDT",
+    name: "Dolares Estables",
+    description: "USDT en Liquid",
     balance: "0.00",
     balanceMxn: "$0.00",
     address: "",
-    network: "polygon",
+    network: "spark",
     icon: "usdt",
   },
   {

@@ -1,0 +1,75 @@
+🗺️ Bitremesas: Updated Roadmap & Work Plan (WDK-Centric)
+Objective:
+Evolution from a basic wallet to a resilient, Bitcoin-first remittance infrastructure for LatAm. Replace legacy EVM/Polygon dependencies with a unified WDK stack (Liquid, Lightning, and Spark) and prepare the architecture for LatAm Stablecoins and RWA via Hadron.
+
+T001: Core Resiliencia - Bitcoin & Liquid Service (WDK)
+Blocked By: []
+
+Details: Create server/lib/wdk-resilience-service.ts to manage the "Unstoppable" stack.
+
+BTC On-Chain: Implement WalletManagerBtc for long-term savings.
+
+BTC Lightning: Implement WalletManagerLightning for instant remittances.
+
+USDT Liquid: Implement WalletManagerLiquid (The primary rail for LatAm).
+
+Action: Replace evm-wallet-service.ts entirely.
+
+Files: server/lib/wdk-resilience-service.ts (New), server/lib/wdk-service.ts.
+
+Acceptance: Service compiles with 3 sub-modules: Savings (BTC), Spending (LN), and Stability (USDT-Liquid).
+
+T002: LatAm Stablecoins & RWA Layer (Stage 2 Prep)
+Blocked By: [T001]
+
+Details: Expand the Liquid Service to support additional assets beyond USDT.
+
+LatAm Stables: Prepare asset_id mapping for upcoming local stablecoins (ARS, MXN, COP) on Liquid.
+
+Hadron Integration: Create a placeholder service for Tokenized Sovereign Debt and RWA using Liquid's issuance capabilities.
+
+On/Off Ramps: Integrate a mock interface for P2P interoperability (Nostr-based or local vouchers).
+
+Files: shared/schema.ts, server/lib/liquid-assets-service.ts.
+
+T003: Landing Page & Onboarding: "The LatAm Manifesto"
+Blocked By: []
+
+Details: Transform the UI to reflect the "Why Bitremesas?" vision.
+
+Manifesto Section: Update client/src/pages/landing.tsx with the text: "Infrastructure as a prison vs. Bitremesas as freedom."
+
+Visuals: Replace Polygon icons with Bitcoin (Orange) and Liquid/Tether (Aqua/Green).
+
+AI Agent Ready: Add a technical section/badge: "API-Ready for LatAm AI Agents" to attract developers.
+
+Files: client/src/pages/landing.tsx, client/src/pages/onboarding.tsx.
+
+T004: Dashboard Evolution (The 4-Wallet System)
+Blocked By: [T001]
+
+Details: Update the Dashboard to show the 4 core wallets defined in Stage 1:
+
+Ahorros (BTC On-chain)
+
+Gastos (BTC Lightning)
+
+Dólares (USDT Liquid) - Main remittance rail.
+
+Dólares Legacy (USDT ERC-20) - Only for external compatibility.
+
+Files: client/src/pages/dashboard.tsx, client/src/components/wallet-card.tsx.
+
+T005: Decommission Legacy EVM & Provider Cleanup
+Blocked By: [T001, T002]
+
+Details: Remove Alchemy, Infura, or any EVM RPC dependency.
+
+Verify the app runs purely on WDK providers (Blockstream for Liquid/BTC).
+
+Update replit.md with the new architecture diagram: User -> WDK -> Bitcoin/Liquid/Lightning.
+
+Files: package.json, .env.example, replit.md.
+
+🛠️ Instrucciones para el Replit Agent:
+"Por favor, sigue el plan de trabajo actualizado en replit.md. Prioriza la eliminación de Polygon y la implementación del WDK de Tether para Bitcoin y Liquid. La interfaz debe ser audaz y comunicar que somos una infraestructura imparable para el mercado latinoamericano y sus agentes de IA."

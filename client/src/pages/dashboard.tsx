@@ -139,7 +139,7 @@ export default function Dashboard() {
       console.error("Error loading USDT data:", error);
       toast({
         title: "Error",
-        description: "No se pudo conectar con la red Polygon",
+        description: "No se pudo conectar con la red Spark",
         variant: "destructive",
       });
     } finally {
@@ -275,11 +275,11 @@ export default function Dashboard() {
         </Badge>
       );
     }
-    if (network === "polygon") {
+    if (network === "spark" || network === "liquid") {
       return (
         <Badge variant="secondary" className="text-xs gap-1">
           <Link className="w-3 h-3" />
-          Polygon
+          Spark/Liquid
         </Badge>
       );
     }
@@ -372,7 +372,7 @@ export default function Dashboard() {
               )}
               {usdtBalance && (
                 <span className="text-sm text-muted-foreground">
-                  {usdtBalance.balanceUsdt} USDT (Polygon)
+                  {usdtBalance.balanceUsdt} USDT (Spark)
                 </span>
               )}
             </div>
@@ -406,7 +406,7 @@ export default function Dashboard() {
               <Card className="p-3 bg-muted/50">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-                    <span className="text-xs text-muted-foreground">Direccion USDT (Polygon)</span>
+                    <span className="text-xs text-muted-foreground">Direccion USDT (Spark)</span>
                     <code className="text-xs font-mono truncate" data-testid="usdt-address">
                       {usdtAddress.address}
                     </code>

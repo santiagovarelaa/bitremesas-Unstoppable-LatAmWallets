@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { WdkService } from "./lib/wdk-service";
 import { BtcWalletService } from "./lib/btc-wallet-service";
-import { EvmWalletService } from "./lib/evm-wallet-service";
+import { SparkWalletService } from "./lib/spark-wallet-service";
 import { mnemonicSchema } from "@shared/schema";
 
 const COINGECKO_API = "https://api.coingecko.com/api/v3";
@@ -97,9 +97,8 @@ export async function registerRoutes(
     try {
       const electrumConfig = BtcWalletService.getElectrumConfig();
       res.json({
-        polygonReady: !!process.env.ALCHEMY_API_KEY,
         bitcoinReady: true,
-        sparkReady: true,
+        sparkReady: SparkWalletService.isConfigured(),
         network: "mainnet",
         electrum: {
           host: electrumConfig.host,
@@ -193,7 +192,7 @@ export async function registerRoutes(
         return res.status(400).json({ error: "Invalid mnemonic format" });
       }
 
-      const balance = await EvmWalletService.showBalance(result.data.mnemonic);
+      const balance = await SparkWalletService.showBalance(result.data.mnemonic);
       res.json(balance);
     } catch (error) {
       console.error("Error fetching USDT balance:", error);
@@ -208,7 +207,7 @@ export async function registerRoutes(
         return res.status(400).json({ error: "Invalid mnemonic format" });
       }
 
-      const address = await EvmWalletService.showAddress(result.data.mnemonic);
+      const address = await SparkWalletService.showAddress(result.data.mnemonic);
       res.json(address);
     } catch (error) {
       console.error("Error generating USDT address:", error);
@@ -219,9 +218,9 @@ export async function registerRoutes(
   app.get("/api/usdt/config", async (req, res) => {
     try {
       res.json({
-        configured: EvmWalletService.isConfigured(),
-        network: "polygon",
-        contract: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F",
+        configured: SparkWalletService.isConfigured(),
+        network: "spark",
+        derivationPath: "m/44'/998'/0'/0/0",
       });
     } catch (error) {
       res.status(500).json({ error: "Failed to get USDT config" });
@@ -294,7 +293,7 @@ export async function registerRoutes(
         return res.status(400).json({ error: "Invalid amount" });
       }
 
-      const quote = await EvmWalletService.quoteSendUsdt(
+      const quote = await SparkWalletService.quoteSendUsdt(
         mnemonicResult.data.mnemonic,
         toAddress,
         amount
@@ -320,7 +319,7 @@ export async function registerRoutes(
         return res.status(400).json({ error: "Invalid amount" });
       }
 
-      const result = await EvmWalletService.sendUsdt(
+      const result = await SparkWalletService.sendUsdt(
         mnemonicResult.data.mnemonic,
         toAddress,
         amount

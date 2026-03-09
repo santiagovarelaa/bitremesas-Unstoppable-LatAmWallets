@@ -2,26 +2,19 @@
 
 ## Overview
 
-Bitremesas is a cryptocurrency remittance wallet application designed for Latin American users. It enables sending and receiving Bitcoin and USDT through multiple networks including Bitcoin on-chain, Lightning Network, and Polygon. The app follows a mobile-first design philosophy with Spanish language interface, targeting users who need fast, low-cost cross-border money transfers.
+Bitremesas is a cryptocurrency remittance wallet application designed for Latin American users. It enables sending and receiving Bitcoin and USDT through a unified WDK (Wallet Development Kit) stack including Bitcoin on-chain, Lightning Network (Spark), and Liquid Network. The app follows a mobile-first design philosophy with Spanish language interface, targeting users who need fast, low-cost cross-border money transfers.
 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
 
-## Recent Changes (January 2026)
-
-- Added complete onboarding flow with WDK-powered seed phrase generation
-- Implemented 12-word BIP-39 mnemonic display with backup confirmation
-- Integrated real CoinGecko API for live BTC/MXN and USDT/MXN prices (60-second cache)
-- Created Dashboard with Ahorros/Gastos bottom navigation tabs
-- All 4 wallet types now display: BTC Savings, USDT Savings, BTC Spending, USDT Spending
-- Dark/Light theme toggle throughout the app
-- **Bitcoin Network Integration**: Connected to Blockstream Electrum (electrum.blockstream.info:50001)
-- Implemented showBalance(), showReceiveAddress(), estimateFee() functions
-- Added secure wallet import dialog with stateless mnemonic handling
-- Added "Unload Wallet" feature to clear mnemonic from memory
-
 ## System Architecture
+
+### WDK-Centric Stack
+All wallet operations go through Tether's Wallet Development Kit:
+- **User -> WDK -> Bitcoin/Liquid/Lightning**
+- No EVM/Polygon dependencies
+- No external RPC providers (Alchemy, Infura) required
 
 ### Frontend Architecture
 - **Framework**: React 18 with TypeScript
@@ -33,7 +26,7 @@ Preferred communication style: Simple, everyday language.
 
 The frontend follows a mobile-first approach with max-width constraints (max-w-md) for optimal mobile display. Components are organized into:
 - `/components/ui/` - Reusable shadcn/ui base components
-- `/components/` - Domain-specific components (wallet-import-dialog)
+- `/components/` - Domain-specific components (wallet-import-dialog, send-funds-dialog)
 - `/pages/` - Route-level page components (landing, dashboard, onboarding)
 - `/lib/` - Utility functions including wdk-client.ts for wallet helpers
 
@@ -41,7 +34,7 @@ The frontend follows a mobile-first approach with max-width constraints (max-w-m
 - **Runtime**: Node.js with Express
 - **Language**: TypeScript with ESM modules
 - **API Style**: RESTful JSON APIs under `/api/` prefix
-- **WDK Integration**: Tether Wallet Development Kit for wallet operations
+- **WDK Integration**: Tether Wallet Development Kit for all wallet operations
 
 API Endpoints:
 - `GET /api/prices` - Real-time BTC/MXN and USDT/MXN from CoinGecko (cached 60s)
@@ -52,31 +45,42 @@ API Endpoints:
 - `POST /api/btc/address` - Generate SegWit (bc1q) receive address
 - `POST /api/btc/estimate-fee` - Quote transaction fee without sending
 - `POST /api/btc/fee-rates` - Get slow/normal/fast fee rates
-- `POST /api/usdt/balance` - Fetch USDT balance from Polygon (requires mnemonic)
-- `POST /api/usdt/address` - Generate EVM address for receiving USDT on Polygon
-- `GET /api/usdt/config` - Returns USDT/Polygon configuration status
+- `POST /api/btc/quote-send` - Quote BTC send transaction
+- `POST /api/btc/send` - Send BTC transaction
+- `POST /api/usdt/balance` - Fetch USDT balance via Spark (requires mnemonic)
+- `POST /api/usdt/address` - Generate Spark address for receiving USDT
+- `POST /api/usdt/quote-send` - Quote USDT send (zero fees on Spark)
+- `POST /api/usdt/send` - Send USDT via Spark token transfer
+- `GET /api/usdt/config` - Returns Spark/USDT configuration status
 
 ### WDK Packages Installed
 - `@tetherto/wdk` - Core wallet development kit
 - `@tetherto/wdk-wallet-btc` - Bitcoin on-chain wallet module
-- `@tetherto/wdk-wallet-evm` - Polygon/EVM wallet module
-- `@tetherto/wdk-wallet-spark` - Lightning Network module (for both BTC and USDT)
+- `@tetherto/wdk-wallet-spark` - Spark/Lightning/Liquid wallet module (handles BTC Lightning + USDT tokens)
+
+### 4-Wallet Architecture
+All wallets derive from a single BIP-39 12-word mnemonic via different derivation paths:
+
+1. **Bitcoin Ahorros** (BTC Savings) - On-chain BTC via `wdk-wallet-btc`, path m/84'/0'/0'
+2. **Dolares Estables** (USDT Savings) - USDT on Spark/Liquid via `wdk-wallet-spark`, path m/44'/998'
+3. **Bitcoin Gastos** (BTC Spending) - Lightning BTC via `wdk-wallet-spark`
+4. **USDT Gastos** (USDT Spending) - Lightning USDT via `wdk-wallet-spark`
 
 ### Bitcoin Network Configuration
 - **Electrum Provider**: electrum.blockstream.info:50001
 - **Network**: mainnet (bitcoin)
 - **Stateless Approach**: Private keys only used locally to sign transactions
-- **Self-Custody**: Mnemonic stored in memory only, never persisted insecurely
 
-### Polygon Network Configuration
-- **RPC Provider**: Alchemy (if ALCHEMY_API_KEY set) or public polygon-rpc.com fallback
-- **Chain ID**: 137 (Polygon mainnet)
-- **USDT Contract**: 0xc2132D05D31c914a87C6611C10748AEb04B58e8F
-- **Derivation Path**: m/44'/60'/0'/0/0 (standard EVM)
+### Spark/Liquid Network Configuration
+- **Network**: MAINNET
+- **Derivation Path**: m/44'/998'/0'/0/0 (Liquid Bitcoin BIP-44)
+- **USDT**: Handled as Spark token via getTokenBalance/transferTokens
+- **Fees**: Zero fees for Spark transfers
+- **No external RPC required** - uses Spark SDK directly
 
 ### Data Storage
 - **ORM**: Drizzle ORM with PostgreSQL dialect
-- **Schema Location**: `/shared/schema.ts` - Contains user, wallet, and transaction type definitions
+- **Schema Location**: `/shared/schema.ts`
 - **Current State**: In-memory storage class (`MemStorage`) for development
 
 ### Shared Code
@@ -84,13 +88,16 @@ The `/shared/` directory contains code shared between frontend and backend:
 - Type definitions for User, WalletBalance, Transaction, PriceData
 - Drizzle schema definitions with Zod validation via drizzle-zod
 - Wallet types: btc_savings, usdt_savings, btc_spending, lightning_usdt
+- Network types: bitcoin, liquid, lightning, spark
 
 ### Design System
-Custom orange/red theme inspired by fintech apps like Aqua Wallet:
+Custom orange/red theme inspired by fintech apps:
 - Primary color: Orange (HSL 24 95% 53%)
 - Bitcoin color: Orange for BTC wallets
 - USDT color: Teal for stablecoin wallets
 - Lightning color: Yellow for instant payments
+- Brand: lowercase "bitremesas" with orange-red gradient text
+- Slogans: "Remesas Imparables", "Mueve tu dinero en Latinoamerica sin limites"
 - Inter font family for UI elements
 - CSS custom properties for theming with light/dark mode support
 
@@ -100,7 +107,6 @@ Custom orange/red theme inspired by fintech apps like Aqua Wallet:
 - Mnemonic phrases are only stored in React component state (memory)
 - Users can manually "Unload Wallet" to clear mnemonic from memory
 - Private keys are derived locally and never sent to any server
-- Electrum server only receives addresses for balance queries
 - Signed transactions are broadcast to the network, not raw keys
 
 ### For Production
@@ -111,28 +117,36 @@ Custom orange/red theme inspired by fintech apps like Aqua Wallet:
 
 ## Required Environment Variables
 
-### For Full Blockchain Connectivity
-- `ALCHEMY_API_KEY` - Required for Polygon USDT transactions (get from alchemy.com)
-- `ELECTRUM_SERVER` - Optional, defaults to electrum.blockstream.info
-- `ELECTRUM_PORT` - Optional, defaults to 50001
+### Optional
+- `ELECTRUM_SERVER` - Bitcoin Electrum server (defaults to electrum.blockstream.info)
+- `ELECTRUM_PORT` - Electrum port (defaults to 50001)
+- `SPARK_USDT_TOKEN_ID` - USDT token identifier on Spark network
 
 ## Current Status
 
-The app has complete Bitcoin and USDT on-chain functionality:
-1. Landing page with feature showcase
+The app has complete Bitcoin on-chain and Spark/Liquid USDT functionality:
+1. Landing page with manifesto ("Infraestructura Imparable") and feature showcase
 2. Onboarding flow with real WDK seed generation
 3. Dashboard with 4 wallet types and MXN prices
 4. Bitcoin balance fetching from mainnet via Electrum
 5. SegWit (bc1q) address generation for BTC
-6. Fee estimation without sending
-7. Dark/Light theme support
-8. Secure wallet import/unload
-9. USDT balance fetching from Polygon network
-10. EVM address generation for receiving USDT
+6. Fee estimation and send functionality for BTC
+7. USDT balance and address via Spark network
+8. USDT send/quote via Spark token transfers
+9. Dark/Light theme support
+10. Secure wallet import/unload
+11. API-Ready badge for LatAm AI Agents
 
-### Next Steps for Full Implementation
-1. Configure ALCHEMY_API_KEY for Polygon USDT connectivity
-2. Implement Lightning Network (Spark) integration
-3. Add Send transaction functionality with QR scanning
-4. Implement Receive flow with QR code generation
-5. Add transaction history from blockchain
+### Architecture Diagram
+```
+User -> WDK -> Bitcoin (On-chain savings)
+            -> Spark/Liquid (USDT stable dollars)
+            -> Lightning (Instant BTC/USDT spending)
+```
+
+### Next Steps
+1. Complete Lightning Network integration for BTC Spending wallet
+2. Add transaction history from blockchain
+3. Add Receive flow with QR code generation
+4. Prepare asset_id mapping for LatAm stablecoins (ARS, MXN, COP) on Liquid
+5. Hadron integration placeholder for tokenized assets

@@ -75,7 +75,7 @@ export function SendFundsDialog({
     if (type === "btc") {
       return addr.startsWith("bc1") || addr.startsWith("1") || addr.startsWith("3");
     }
-    return addr.startsWith("0x") && addr.length === 42;
+    return addr.length >= 20;
   };
 
   const fetchQuote = async () => {
@@ -132,7 +132,7 @@ export function SendFundsDialog({
         title: "Direccion invalida",
         description: asset === "btc"
           ? "Ingresa una direccion Bitcoin valida (bc1..., 1..., o 3...)"
-          : "Ingresa una direccion Polygon valida (0x...)",
+          : "Ingresa una direccion Spark valida",
         variant: "destructive",
       });
       return;
@@ -208,7 +208,7 @@ export function SendFundsDialog({
     if (asset === "btc") {
       return `https://mempool.space/tx/${txHash}`;
     }
-    return `https://polygonscan.com/tx/${txHash}`;
+    return `https://spark.info/tx/${txHash}`;
   };
 
   return (
@@ -266,7 +266,7 @@ export function SendFundsDialog({
                 <DollarSign className="w-5 h-5" />
               </div>
               <div className="flex flex-col items-start">
-                <span className="font-semibold">USDT (Polygon)</span>
+                <span className="font-semibold">USDT (Spark)</span>
                 <span className="text-sm text-muted-foreground">
                   Disponible: {usdtBalance} USDT
                 </span>
@@ -279,13 +279,13 @@ export function SendFundsDialog({
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="address">
-                Direccion {asset === "btc" ? "Bitcoin" : "Polygon"}
+                Direccion {asset === "btc" ? "Bitcoin" : "Spark"}
               </Label>
               <Input
                 id="address"
                 value={address}
                 onChange={(e) => setAddress(e.target.value.trim())}
-                placeholder={asset === "btc" ? "bc1q..." : "0x..."}
+                placeholder={asset === "btc" ? "bc1q..." : "sp1..."}
                 className="font-mono text-sm"
                 data-testid="input-address"
               />
@@ -358,7 +358,7 @@ export function SendFundsDialog({
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Red</span>
-                <span>{asset === "btc" ? "Bitcoin" : "Polygon"}</span>
+                <span>{asset === "btc" ? "Bitcoin" : "Spark"}</span>
               </div>
               {feeQuote && (
                 <div className="flex justify-between border-t border-border pt-2 mt-2">
@@ -366,7 +366,7 @@ export function SendFundsDialog({
                   <span className="text-sm">
                     {asset === "btc"
                       ? `${(parseInt(feeQuote.feeSats || "0") / 100000000).toFixed(8)} BTC`
-                      : `~${feeQuote.feeUsdt || "0"} MATIC`}
+                      : `${feeQuote.feeUsdt || "0"} USDT`}
                   </span>
                 </div>
               )}

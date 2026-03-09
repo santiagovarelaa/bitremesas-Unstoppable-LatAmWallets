@@ -2,7 +2,6 @@ import WDK from "@tetherto/wdk";
 
 export interface WalletConfig {
   btcElectrumServer?: string;
-  polygonRpcUrl?: string;
   sparkNetwork?: "mainnet" | "testnet";
 }
 
@@ -33,9 +32,6 @@ export class WdkService {
   static getDefaultConfig(): WalletConfig {
     return {
       btcElectrumServer: process.env.ELECTRUM_SERVER || "electrum.blockstream.info:50001",
-      polygonRpcUrl: process.env.ALCHEMY_API_KEY
-        ? `https://polygon-mainnet.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`
-        : "https://polygon-rpc.com",
       sparkNetwork: "mainnet",
     };
   }
@@ -43,13 +39,13 @@ export class WdkService {
   static getRequiredEnvVars(): { key: string; description: string; required: boolean }[] {
     return [
       {
-        key: "ALCHEMY_API_KEY",
-        description: "For Polygon/EVM USDT transactions - Get from alchemy.com",
-        required: true,
-      },
-      {
         key: "ELECTRUM_SERVER", 
         description: "Bitcoin Electrum server (optional, uses default if not set)",
+        required: false,
+      },
+      {
+        key: "SPARK_USDT_TOKEN_ID",
+        description: "USDT token identifier on Spark/Liquid network",
         required: false,
       },
     ];

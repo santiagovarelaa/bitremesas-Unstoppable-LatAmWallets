@@ -3,7 +3,6 @@ import { apiRequest } from "@/lib/queryClient";
 
 export interface WdkWalletConfig {
   btcElectrumServer: string;
-  polygonRpcUrl: string;
   sparkNetwork: "mainnet" | "testnet";
 }
 
@@ -26,7 +25,7 @@ export interface BtcFeeEstimate {
   priority: "normal" | "fast" | "slow";
 }
 
-const WALLET_CONFIGS: Record<WalletType, { name: string; description: string; network: "bitcoin" | "polygon" | "lightning"; icon: "bitcoin" | "lightning" | "usdt" }> = {
+const WALLET_CONFIGS: Record<WalletType, { name: string; description: string; network: "bitcoin" | "liquid" | "lightning" | "spark"; icon: "bitcoin" | "lightning" | "usdt" }> = {
   btc_savings: {
     name: "Bitcoin Ahorros",
     description: "On-chain BTC",
@@ -34,9 +33,9 @@ const WALLET_CONFIGS: Record<WalletType, { name: string; description: string; ne
     icon: "bitcoin",
   },
   usdt_savings: {
-    name: "USDT Ahorros",
-    description: "Polygon USDT",
-    network: "polygon",
+    name: "Dolares Estables",
+    description: "USDT en Liquid",
+    network: "spark",
     icon: "usdt",
   },
   btc_spending: {
