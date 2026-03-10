@@ -25,6 +25,13 @@ export interface SparkQuoteResult {
   amount: string;
 }
 
+export interface SparkInvoiceResult {
+  invoice: string;
+  amount: string;
+  token: string;
+  network: string;
+}
+
 export class SparkWalletService {
   static async showBalance(mnemonic: string[]): Promise<SparkBalanceData> {
     const wdk = WdkService.createSparkWdk(mnemonic);
@@ -130,6 +137,41 @@ export class SparkWalletService {
         fee: "0",
         amount: amountUsdt,
         toAddress,
+      };
+    } finally {
+      wdk.dispose();
+    }
+  }
+
+  static async createInvoice(
+    mnemonic: string[],
+    amountUsdt: string
+  ): Promise<SparkInvoiceResult> {
+    if (!WdkService.isSparkConfigured()) {
+      throw new Error("SPARK_USDT_TOKEN_ID not configured");
+    }
+
+    const numAmount = parseFloat(amountUsdt);
+    if (isNaN(numAmount) || numAmount <= 0) {
+      throw new Error("Invalid amount");
+    }
+
+    const wdk = WdkService.createSparkWdk(mnemonic);
+
+    try {
+      const account = await wdk.getAccount("spark", 0);
+      const amountRaw = BigInt(Math.floor(numAmount * 1e6));
+
+      const invoice = await (account as any).createSparkTokensInvoice({
+        tokenIdentifier: WdkService.getSparkUsdtToken(),
+        amount: amountRaw,
+      });
+
+      return {
+        invoice: typeof invoice === "string" ? invoice : invoice?.invoice || invoice?.toString() || "",
+        amount: amountUsdt,
+        token: "USDT",
+        network: "spark",
       };
     } finally {
       wdk.dispose();

@@ -1,0 +1,58 @@
+Este es el prompt técnico definitivo que debes pasarle al **Replit Agent**. Está diseñado para integrar el módulo **Spark**, que es la pieza clave para que **Bitremesas** sea verdaderamente "imparable" al usar la infraestructura de Capa 2 de Bitcoin para USDT sin depender de redes externas como Ethereum o Tron.
+
+Copia y pega esto en el chat de Replit:
+
+---
+
+### ⚡ Prompt para Replit: Integración de Spark (USDT sobre L2 Bitcoin)
+
+"Actúa como un Ingeniero de Protocolos Blockchain. Necesito integrar el módulo **@tetherto/wdk-wallet-spark** en nuestra infraestructura de **Bitremesas** para sustituir la dependencia de redes EVM tradicionales por una solución nativa de Capa 2 de Bitcoin.
+
+**Tu misión es:**
+
+1. **Instalar el módulo:** `npm install @tetherto/wdk-wallet-spark`.
+2. **Configurar el Wallet Manager Spark:** Integra `WalletManagerSpark` en nuestro `wdk-service.ts`.
+3. **Implementar la Lógica de Activos:**
+* **Generación de Facturas:** Implementar `createSparkTokensInvoice` para permitir cobros de USDT mediante Lightning/Spark.
+* **Transferencia:** Implementar `transferTokens` para envíos de remesas instantáneos.
+* **Balances:** Usar `getTokenBalance(USDT_TOKEN_ADDRESS)` para mostrar la liquidez disponible en la L2.
+
+
+
+**Especificaciones Técnicas para Bitremesas:**
+
+* **Identidad Bitcoin-First:** El servicio debe derivar las llaves de Spark de la misma semilla mnemónica (BIP-39) que nuestras wallets de Bitcoin On-chain y Lightning.
+* **Sin Gas Fees:** Resalta en la lógica del backend que las transacciones en Spark tienen costo tendiente a cero, eliminando la fricción para las PYMES en LatAm.
+* **Seguridad:** Asegura que el `USDT_TOKEN_ADDRESS` esté correctamente configurado para la red (Mainnet).
+
+**Código de Referencia para el Servicio:**
+
+```typescript
+import WDK from '@tetherto/wdk'
+import WalletManagerSpark from '@tetherto/wdk-wallet-spark'
+
+// Registrar Spark en el ecosistema Bitremesas
+const wdkWithSpark = new WDK(seedPhrase)
+  .registerWallet('spark', WalletManagerSpark, {
+    provider: 'https://spark-node.tether.io', // O el endpoint oficial de Spark
+    network: 'MAINNET'
+  });
+
+const sparkAccount = await wdkWithSpark.getAccount('spark', 0);
+
+```
+
+**Resultado esperado:**
+Actualiza los endpoints de nuestra API `/api/usdt/*` para que apunten al servicio de Spark. El frontend debe reflejar que ahora los dólares (USDT) se mueven sobre la infraestructura de Bitcoin, haciendo que las remesas sean más rápidas y baratas que nunca."
+
+---
+
+### 🌍 ¿Por qué Spark es el "Game Changer" para Bitremesas?
+
+Al integrar Spark, estás completando la visión de una **infraestructura soberana**. Aquí te explico por qué esto es vital para tu Landing Page:
+
+1. **Resiliencia Total:** Spark no depende de validadores externos de redes PoS (como Polygon o Tron). Se apoya en la seguridad y liquidez de los canales de Bitcoin.
+2. **Privacidad:** Las transacciones en Spark/Lightning ofrecen capas de privacidad superiores a las redes públicas tradicionales, algo esencial para la seguridad de quienes envían remesas en LatAm.
+3. **Ideal para Agentes de IA:** Los agentes de IA necesitan micropagos. Spark permite enviar fracciones de centavo de USDT, algo imposible en ERC-20 debido a los costos de gas.
+
+**¿Te gustaría que diseñemos un componente de UI que compare el costo de enviar $100 USD vía SWIFT vs. Bitremesas (Spark) para ponerlo en la Landing?**

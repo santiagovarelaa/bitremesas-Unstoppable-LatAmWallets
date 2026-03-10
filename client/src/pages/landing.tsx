@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { TechStackGrid } from "@/components/tech-stack-grid";
+import { RemittanceComparison } from "@/components/remittance-comparison";
 import {
   Zap,
   Shield,
@@ -181,6 +182,24 @@ export default function Landing() {
                 sin fronteras. Tu dinero, tus reglas.
               </p>
             </div>
+          </div>
+        </section>
+
+        <section className="py-16 px-4 border-t border-border/50" data-testid="comparison-section">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-12">
+              <Badge variant="secondary" className="mb-4 text-xs gap-1">
+                <DollarSign className="w-3 h-3" />
+                Comparativa
+              </Badge>
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
+                Enviar $100 USD a LatAm
+              </h2>
+              <p className="text-muted-foreground max-w-2xl mx-auto">
+                La diferencia entre la prision financiera y la libertad
+              </p>
+            </div>
+            <RemittanceComparison />
           </div>
         </section>
 

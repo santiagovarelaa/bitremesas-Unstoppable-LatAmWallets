@@ -294,6 +294,34 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/usdt/create-invoice", async (req, res) => {
+    try {
+      const { mnemonic, amount } = req.body;
+      const mnemonicResult = mnemonicSchema.safeParse({ mnemonic });
+      if (!mnemonicResult.success) {
+        return res.status(400).json({ error: "Invalid mnemonic format" });
+      }
+      if (!amount || typeof amount !== "string") {
+        return res.status(400).json({ error: "Invalid amount" });
+      }
+      if (!SparkWalletService.isConfigured()) {
+        return res.status(422).json({ error: "SPARK_USDT_TOKEN_ID not configured" });
+      }
+
+      const invoice = await SparkWalletService.createInvoice(
+        mnemonicResult.data.mnemonic,
+        amount
+      );
+      res.json(invoice);
+    } catch (error: any) {
+      console.error("Error creating USDT invoice:", error);
+      if (error?.message?.includes("Invalid amount")) {
+        return res.status(400).json({ error: error.message });
+      }
+      res.status(500).json({ error: "Failed to create invoice" });
+    }
+  });
+
   app.post("/api/usdt/quote-send", async (req, res) => {
     try {
       const { mnemonic, toAddress, amount } = req.body;

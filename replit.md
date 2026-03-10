@@ -26,7 +26,7 @@ All wallet operations go through Tether's Wallet Development Kit:
 
 The frontend follows a mobile-first approach with max-width constraints (max-w-md) for optimal mobile display. Components are organized into:
 - `/components/ui/` - Reusable shadcn/ui base components
-- `/components/` - Domain-specific components (wallet-import-dialog, send-funds-dialog, tech-stack-grid)
+- `/components/` - Domain-specific components (wallet-import-dialog, send-funds-dialog, tech-stack-grid, remittance-comparison)
 - `/pages/` - Route-level page components (landing, dashboard, onboarding)
 - `/lib/` - Utility functions including wdk-client.ts for wallet helpers
 
@@ -52,6 +52,7 @@ API Endpoints:
 - `POST /api/usdt/address` - Generate Spark address for receiving USDT
 - `POST /api/usdt/quote-send` - Quote USDT send (zero fees on Spark)
 - `POST /api/usdt/send` - Send USDT via Spark token transfer
+- `POST /api/usdt/create-invoice` - Create Spark USDT invoice for receiving payments
 - `GET /api/usdt/config` - Returns Spark/USDT configuration status
 
 ### WDK Packages Installed
