@@ -111,6 +111,21 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/wallet/status", async (req, res) => {
+    try {
+      const result = mnemonicSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: "Invalid mnemonic format" });
+      }
+
+      const status = await WdkService.getAllWalletsStatus(result.data.mnemonic);
+      res.json(status);
+    } catch (error) {
+      console.error("Error fetching wallet status:", error);
+      res.status(500).json({ error: "Failed to fetch wallet status" });
+    }
+  });
+
   app.post("/api/btc/balance", async (req, res) => {
     try {
       const result = mnemonicSchema.safeParse(req.body);

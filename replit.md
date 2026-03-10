@@ -41,6 +41,7 @@ API Endpoints:
 - `POST /api/wallet/generate` - Generates 12-word BIP-39 mnemonic using WDK
 - `POST /api/wallet/validate` - Validates mnemonic format
 - `GET /api/wallet/config` - Returns wallet configuration status
+- `POST /api/wallet/status` - Unified status for all wallets (BTC + Spark addresses and balances)
 - `POST /api/btc/balance` - Fetch BTC balance in satoshis (requires mnemonic)
 - `POST /api/btc/address` - Generate SegWit (bc1q) receive address
 - `POST /api/btc/estimate-fee` - Quote transaction fee without sending

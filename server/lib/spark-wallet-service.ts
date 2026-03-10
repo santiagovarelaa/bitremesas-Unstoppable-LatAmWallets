@@ -1,7 +1,4 @@
-import WDK from "@tetherto/wdk";
-import WalletManagerSpark from "@tetherto/wdk-wallet-spark";
-
-const SPARK_USDT_TOKEN = process.env.SPARK_USDT_TOKEN_ID || "";
+import { WdkService } from "./wdk-service";
 
 export interface SparkBalanceData {
   balanceUsdt: string;
@@ -29,17 +26,8 @@ export interface SparkQuoteResult {
 }
 
 export class SparkWalletService {
-  private static createWdk(mnemonic: string[]): WDK {
-    const seedPhrase = mnemonic.join(" ");
-    const wdk = new WDK(seedPhrase);
-    wdk.registerWallet("spark", WalletManagerSpark as any, {
-      network: "MAINNET",
-    });
-    return wdk;
-  }
-
   static async showBalance(mnemonic: string[]): Promise<SparkBalanceData> {
-    const wdk = this.createWdk(mnemonic);
+    const wdk = WdkService.createSparkWdk(mnemonic);
 
     try {
       const account = await wdk.getAccount("spark", 0);
@@ -48,9 +36,10 @@ export class SparkWalletService {
       let balanceRaw = "0";
       let balanceUsdt = "0.00";
 
-      if (SPARK_USDT_TOKEN) {
+      const usdtToken = WdkService.getSparkUsdtToken();
+      if (usdtToken) {
         try {
-          const tokenBalance = await account.getTokenBalance(SPARK_USDT_TOKEN);
+          const tokenBalance = await (account as any).getTokenBalance(usdtToken);
           balanceRaw = tokenBalance?.toString() || "0";
           const numBalance = Number(balanceRaw) / 1e6;
           balanceUsdt = numBalance.toFixed(2);
@@ -71,7 +60,7 @@ export class SparkWalletService {
   }
 
   static async showAddress(mnemonic: string[]): Promise<SparkAddressData> {
-    const wdk = this.createWdk(mnemonic);
+    const wdk = WdkService.createSparkWdk(mnemonic);
 
     try {
       const account = await wdk.getAccount("spark", 0);
@@ -87,7 +76,7 @@ export class SparkWalletService {
   }
 
   static isConfigured(): boolean {
-    return !!SPARK_USDT_TOKEN;
+    return WdkService.isSparkConfigured();
   }
 
   static async quoteSendUsdt(
@@ -95,7 +84,7 @@ export class SparkWalletService {
     toAddress: string,
     amountUsdt: string
   ): Promise<SparkQuoteResult> {
-    if (!SPARK_USDT_TOKEN) {
+    if (!WdkService.isSparkConfigured()) {
       throw new Error("SPARK_USDT_TOKEN_ID not configured");
     }
 
@@ -120,18 +109,18 @@ export class SparkWalletService {
     toAddress: string,
     amountUsdt: string
   ): Promise<SparkSendResult> {
-    if (!SPARK_USDT_TOKEN) {
+    if (!WdkService.isSparkConfigured()) {
       throw new Error("SPARK_USDT_TOKEN_ID not configured");
     }
 
-    const wdk = this.createWdk(mnemonic);
+    const wdk = WdkService.createSparkWdk(mnemonic);
 
     try {
       const account = await wdk.getAccount("spark", 0);
       const amountRaw = BigInt(Math.floor(parseFloat(amountUsdt) * 1e6));
 
       const txId = await (account as any).transferTokens({
-        token: SPARK_USDT_TOKEN,
+        token: WdkService.getSparkUsdtToken(),
         amount: amountRaw,
         receiverSparkAddress: toAddress,
       });
@@ -148,7 +137,7 @@ export class SparkWalletService {
   }
 
   static async showBtcBalance(mnemonic: string[]): Promise<{ balanceSats: string; address: string }> {
-    const wdk = this.createWdk(mnemonic);
+    const wdk = WdkService.createSparkWdk(mnemonic);
 
     try {
       const account = await wdk.getAccount("spark", 0);
